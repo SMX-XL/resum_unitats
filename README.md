@@ -21,5 +21,4 @@ Obre el fitxer `index.html` amb qualsevol navegador modern. No cal instal·lar d
 
 - **Autor:** Carlos Alonso-Martinez
 - **Correu:** [carlos.martinez@mataro.epiaedu.cat](mailto:carlos.martinez@mataro.epiaedu.cat)
-
-Material elaborat per a l'activitat educativa del CFGM SMX.
+- **Eina d'IA utilitzada:** Google AI Studio
