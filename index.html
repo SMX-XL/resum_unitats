@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UD3 · Elements d'una xarxa local</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --accent: #0369a1;
+    --accent-bright: #0284c7;
+    --accent-soft: #f0f9ff;
+    --ok: #047857;
+    --ok-bg: #ecfdf5;
+    --ok-line: #a7f3d0;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --warn-line: #fde68a;
+    --err: #b91c1c;
+    --err-bg: #fef2f2;
+    --err-line: #fecaca;
+    --stage-bg: #f8fafc;
+    --seg-bg: #f1f5f9;
+    --header-bg: rgba(255,255,255,0.95);
+    --th-bg: #f8fafc;
+    --hover-bg: #f1f5f9;
+  }
+  html.dark {
+    color-scheme: dark;
+    --bg: #020617;
+    --card: #0f172a;
+    --line: #1e293b;
+    --line-strong: #334155;
+    --ink: #f1f5f9;
+    --muted: #cbd5e1;
+    --subtle: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bright: #0ea5e9;
+    --accent-soft: rgba(12,74,110,0.45);
+    --ok: #34d399;
+    --ok-bg: rgba(6,78,59,0.45);
+    --ok-line: #065f46;
+    --warn: #fbbf24;
+    --warn-bg: rgba(120,53,15,0.42);
+    --warn-line: #92400e;
+    --err: #f87171;
+    --err-bg: rgba(127,29,29,0.42);
+    --err-line: #991b1b;
+    --stage-bg: #e8eef5;
+    --seg-bg: #1e293b;
+    --header-bg: rgba(15,23,42,0.95);
+    --th-bg: #1e293b;
+    --hover-bg: #1e293b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-sans-serif, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+  }
+  .mono { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--header-bg);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+    height: 58px;
+    padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { font-weight: 700; font-size: 16px; white-space: nowrap; color: var(--ink); }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .header-meta { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .theme-btn {
+    border: 1px solid var(--line-strong); background: var(--seg-bg); color: var(--ink);
+    border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600;
+    white-space: nowrap; cursor: pointer;
+  }
+  .theme-btn:hover { opacity: 0.9; }
+  .layout {
+    max-width: 1260px; margin: 0 auto; padding: 20px;
+    display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px;
+    align-items: start;
+  }
+  aside {
+    position: sticky; top: 78px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px;
+  }
+  .nav-list { display: flex; flex-direction: column; gap: 4px; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: left;
+    border: 0; background: transparent; color: var(--muted);
+    padding: 9px 10px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-btn:hover { background: var(--hover-bg); color: var(--ink); }
+  .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-num { font-size: 12px; font-family: ui-monospace, monospace; opacity: 0.75; }
+  .aside-note {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--subtle); line-height: 1.45;
+  }
+  .mobile-tabs { display: none; gap: 6px; overflow-x: auto; padding: 8px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .mobile-tabs button {
+    border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+    border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 500;
+    white-space: nowrap; flex-shrink: 0; cursor: pointer;
+  }
+  .mobile-tabs button.active { background: var(--accent); border-color: var(--accent); color: #0f172a; }
+  main { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .hero { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+  .hero-kicker { font-size: 12.5px; color: var(--subtle); margin-bottom: 4px; }
+  .hero h1 { font-size: clamp(22px, 3vw, 30px); margin: 0; line-height: 1.2; text-wrap: balance; }
+  .hero p { margin: 6px 0 0; color: var(--muted); font-size: 14.5px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--seg-bg); border-radius: 8px; flex-wrap: wrap; }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg button.active { background: var(--card); color: var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
+    border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+  }
+  .btn-primary { background: #0369a1; color: #fff; }
+  .btn-primary:hover { background: #075985; }
+  .btn-sec { background: var(--card); color: var(--ink); border-color: var(--line-strong); }
+  .btn-sec:hover { background: var(--hover-bg); }
+  .btn-amber { background: #d97706; color: #fff; }
+  .stage {
+    background-color: var(--stage-bg);
+    background-image: linear-gradient(to right, rgba(100,116,139,0.16) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(100,116,139,0.16) 1px, transparent 1px);
+    background-size: 24px 24px;
+    border: 1px solid var(--line); border-radius: 10px; padding: 14px; color: #0f172a;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .box-note { padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 13.5px; }
+  .box-ok { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok); }
+  .box-warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
+  .box-err { background: var(--err-bg); border-color: var(--err-line); color: var(--err); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  thead { background: var(--th-bg); color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  select, input[type="range"] { font-family: inherit; }
+  select { padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 13.5px; }
+  .frame-bar { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; }
+  .frame-cell {
+    min-width: 74px; flex: 1; padding: 8px 9px; border-radius: 8px;
+    border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink);
+    cursor: pointer; text-align: left;
+  }
+  .frame-cell.active { background: #0369a1; border-color: #0369a1; color: #fff; }
+  .frame-stripe { height: 5px; border-radius: 99px; margin-bottom: 6px; }
+  .quiz-opt {
+    display: flex; align-items: flex-start; gap: 8px; width: 100%;
+    padding: 11px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); text-align: left; font-size: 13.5px;
+    cursor: pointer;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent-bright); background: var(--accent-soft); }
+  .quiz-opt.correct { background: var(--ok-bg); border-color: #059669; color: var(--ok); font-weight: 600; }
+  .quiz-opt.wrong { background: var(--err-bg); border-color: #dc2626; color: var(--err); }
+  .quiz-opt:disabled { cursor: default; }
+  .quiz-score {
+    background: #0f172a; color: #fff; border-radius: 12px; padding: 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .section-panel { display: none; flex-direction: column; gap: 18px; }
+  .section-panel.active { display: flex; }
+  footer {
+    max-width: 1260px; margin: 12px auto 32px; padding: 0 20px;
+    font-size: 12.5px; color: var(--subtle);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  }
+  @keyframes flow { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+  .flow { animation: flow 0.9s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; padding: 14px; }
+    aside { display: none; }
+    .mobile-tabs { display: flex; }
+    .split, .grid-2 { grid-template-columns: 1fr; }
+    .header-meta { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Xarxes Locals · UD3</div>
+  <div class="header-right">
+    <div class="header-meta" id="header-progress">CFGM SMX · 1r curs · Qüestionari: 0/12</div>
+    <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false">Mode fosc</button>
+  </div>
+</header>
+<div class="mobile-tabs" id="mobile-tabs"></div>
+
+<div class="layout">
+  <aside>
+    <nav class="nav-list" id="desktop-nav" aria-label="Apartats del tema"></nav>
+    <div class="aside-note">
+      Font exclusiva: <strong style="color:#334155">UD3. Elements d’una xarxa local</strong> (PDF adjunt).<br />
+      100% autònom: sense connexions externes, sense cookies i sense <span class="mono">localStorage</span>.
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="hero-kicker" id="hero-kicker"></div>
+      <h1 id="hero-title"></h1>
+      <p id="hero-subtitle"></p>
+    </div>
+
+    <!-- 01. ETHERNET -->
+    <div class="section-panel active" id="panel-ethernet">
+      <div class="card">
+        <h2>Conceptes previs: transmissió i velocitat</h2>
+        <p class="muted">Selecciona un mode de transmissió per veure el sentit de les dades entre emissor i receptor.</p>
+        <div class="split" style="margin-top:12px">
+          <div>
+            <div class="seg" id="duplex-seg">
+              <button data-duplex="simplex" class="active">Símplex</button>
+              <button data-duplex="half">Half dúplex</button>
+              <button data-duplex="full">Full dúplex</button>
+            </div>
+            <div class="stage" style="margin-top:12px" id="duplex-stage"></div>
+            <div class="box-note" style="margin-top:10px" id="duplex-desc"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Magnitud</th><th>Unitat</th><th>Base</th></tr></thead>
+                <tbody class="tabular">
+                  <tr><td><strong>Transmissió</strong></td><td>bps (Kbps, Mbps, Gbps)</td><td class="mono">10³, 10⁶, 10⁹</td></tr>
+                  <tr><td><strong>Emmagatzematge</strong></td><td>byte (8 bits: KB, MB, GB)</td><td class="mono">2¹⁰, 2²⁰, 2³⁰</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="box-note box-warn">
+              <strong>IEEE 802.3 (Ethernet):</strong> creada per Xerox als anys 1970. Defineix les capes 1 i 2 del model OSI. Va iniciar-se a 10 Mbps en bus i va evolucionar a estrella amb commutadors.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px">
+          <div>
+            <h2>Simulació: recorregut d’una trama i CSMA/CD</h2>
+            <p class="muted" style="margin:0">Compara un hub (medi compartit) amb un switch en full dúplex.</p>
+          </div>
+          <div class="seg" id="eth-topo-seg">
+            <button data-topo="hub" class="active">Hub (half dúplex)</button>
+            <button data-topo="switch">Switch (full dúplex)</button>
+          </div>
+        </div>
+        <div class="split">
+          <div>
+            <div class="stage" id="eth-stage"></div>
+            <div class="controls-row">
+              <button class="btn btn-primary" id="eth-send">Enviar trama (PC0 → PC2)</button>
+              <button class="btn btn-sec" id="eth-col">Simular col·lisió (CSMA/CD)</button>
+              <button class="btn btn-sec" id="eth-reset">Reiniciar</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="box-note" id="eth-status">Prem «Enviar trama» per observar el recorregut des de PC0 fins a PC2.</div>
+            <div class="box-note">
+              <strong>CSMA/CD:</strong> abans d’enviar, l’equip escolta el medi («si algú està parlant, m’espero»). Si hi ha col·lisió, tots aturen l’enviament i esperen un temps aleatori. En full dúplex ve deshabilitat per defecte, però s’activa si hi ha un equip antic.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Explorador de la trama Ethernet (64–1518 bytes)</h2>
+        <p class="muted">Fes clic sobre cada camp per veure la descripció del PDF.</p>
+        <div class="frame-bar" id="frame-bar" style="margin-top:10px"></div>
+        <div class="grid-2" style="margin-top:10px">
+          <div class="box-note" id="frame-detail"></div>
+          <div class="box-note">
+            <label for="pad-slider" style="font-weight:600;display:block;margin-bottom:6px">
+              Prova del farciment (padding): <span class="mono" id="pad-val">30 B</span> de dades
+            </label>
+            <input id="pad-slider" type="range" min="10" max="1500" step="2" value="30" style="width:100%" />
+            <div class="mono" id="pad-summary" style="font-size:12.5px;margin-top:8px"></div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:16px">
+          <div>
+            <h3>Adreça física o MAC (48 bits)</h3>
+            <p class="muted">Única al hardware de cada adaptador de xarxa (format hexadecimal):</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center">
+              <div class="box-note" style="background:#f0f9ff;border-color:#bae6fd"><div class="mono" style="font-size:17px;font-weight:700;color:#0c4a6e">00:30:1b</div><div style="font-size:12px">24 bits · Fabricant</div></div>
+              <div class="box-note"><div class="mono" style="font-size:17px;font-weight:700">b7:cd:b6</div><div style="font-size:12px">24 bits · Equip</div></div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Versió</th><th>Velocitat</th><th>Ús / Mitjà</th></tr></thead>
+              <tbody class="tabular">
+                <tr><td><strong>1 GB Ethernet</strong></td><td class="mono">1 Gbps</td><td>Entorns de xarxes locals</td></tr><tr><td><strong>10G Ethernet</strong></td><td class="mono">10 Gbps</td><td>Versió recomanada per a xarxes locals noves</td></tr><tr><td><strong>100 G Ethernet</strong></td><td class="mono">100 Gbps</td><td>Centres de dades</td></tr><tr><td><strong>400G i 800 G</strong></td><td class="mono">400 / 800 Gbps</td><td>Superordinadors i centres de dades de nova generació (únicament fibra òptica)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02. PoE -->
+    <div class="section-panel" id="panel-poe">
+      <div class="card">
+        <h2>Simulació interactiva: Power over Ethernet (PoE)</h2>
+        <div class="split" style="margin-top:12px">
+          <div>
+            <div class="stage" id="poe-stage"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <button class="btn btn-amber" id="poe-toggle">Tallar alimentació PoE</button>
+            <div>
+              <strong style="font-size:13px;display:block;margin-bottom:5px">Dispositiu injector</strong>
+              <div class="seg" id="poe-dev-seg">
+                <button data-dev="switch-poe" class="active">Switch PoE</button>
+                <button data-dev="injector">Injector PoE</button>
+              </div>
+            </div>
+            <div>
+              <strong style="font-size:13px;display:block;margin-bottom:5px">Velocitat del cable</strong>
+              <div class="seg" id="poe-speed-seg">
+                <button data-spd="100base-tx">100BASE-TX</button>
+                <button data-spd="1000base-t" class="active">1000BASE-T</button>
+              </div>
+            </div>
+            <div>
+              <label for="poe-std-sel" style="font-size:13px;font-weight:600;display:block;margin-bottom:5px">Estàndard PoE</label>
+              <select id="poe-std-sel" style="width:100%">
+                <option value="poe" >PoE · IEEE 802.3af (15,4 W)</option><option value="poe-plus" selected>PoE+ · IEEE 802.3at (30 W)</option><option value="poe-pp" >PoE++ · IEEE 802.3bt Type3 (60 W)</option><option value="hi-poe" >Hi-PoE · IEEE 802.3bt Type4 (90 W)</option>
+              </select>
+            </div>
+            <div class="box-note" id="poe-note"></div>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top:16px">
+          <table>
+            <thead><tr><th>Tipus</th><th>Estàndard IEEE</th><th>Potència màx.</th><th>Usos típics</th></tr></thead>
+            <tbody class="tabular">
+              <tr><td><strong>PoE</strong></td><td class="mono">IEEE 802.3af</td><td class="mono"><strong>15,4 W</strong></td><td>Càmeres IP, telèfons IP</td></tr><tr><td><strong>PoE+</strong></td><td class="mono">IEEE 802.3at</td><td class="mono"><strong>30 W</strong></td><td>Càmeres PTZ, Pantalles LED, punts d&#39;accés Wi-Fi</td></tr><tr><td><strong>PoE++</strong></td><td class="mono">IEEE 802.3bt Type3</td><td class="mono"><strong>60 W</strong></td><td>Sis. videoconferència, Il·luminació LED, AP Wi-Fi 7</td></tr><tr><td><strong>Hi-PoE</strong></td><td class="mono">IEEE 802.3bt Type4</td><td class="mono"><strong>90 W</strong></td><td>Thin clients, AP Wi-Fi</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03. CABLEJAT -->
+    <div class="section-panel" id="panel-cablejat">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px">
+          <div>
+            <h2>Per què es trenen els parells de coure?</h2>
+            <p class="muted" style="margin:0">Redueix interferències electromagnètiques i diafonia (crosstalk).</p>
+          </div>
+          <div class="seg" id="twist-seg">
+            <button data-twist="0">Sense trenar</button>
+            <button data-twist="1" class="active">Parell trenat</button>
+          </div>
+        </div>
+        <div class="stage" id="twist-stage"></div>
+        <div class="controls-row">
+          <button class="btn btn-sec" id="noise-btn">Desactivar interferència (motor)</button>
+          <span class="muted" id="twist-msg"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px">
+          <h2>Comparador: U/UTP, F/UTP i S/FTP</h2>
+          <div class="seg" id="cable-seg">
+            <button data-cable="utp" class="active">U/UTP</button><button data-cable="ftp" class="">F/UTP</button><button data-cable="sftp" class="">S/FTP</button>
+          </div>
+        </div>
+        <div class="grid-2" style="align-items:center">
+          <div class="stage" id="cable-stage"></div>
+          <div id="cable-detail"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Connectors de parells de coure</h3>
+          <div class="table-wrap" style="margin-top:8px">
+            <table>
+              <tbody>
+                <tr><td class="mono"><strong>RJ-45</strong></td><td>Connector normalitzat en xarxes locals.</td></tr>
+                <tr><td class="mono"><strong>RJ-49</strong></td><td>Versió apantallada de l’RJ-45.</td></tr>
+                <tr><td class="mono"><strong>GG-45</strong></td><td>Apantallat per a 10G Ethernet en endavant (cat. 7 i superiors), compatible amb RJ-45.</td></tr>
+                <tr><td class="mono"><strong>TERA</strong></td><td>Molt menys popular.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Adaptadors de xarxa (NIC)</h3>
+          <p class="muted">Permeten connectar els equips a la xarxa local. Poden ser <strong>interns</strong> (placa base o targeta interna) o <strong>externs</strong> per port <strong>USB</strong> (típics en portàtils).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04. FIBRA ÒPTICA -->
+    <div class="section-panel" id="panel-fibra">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px">
+          <div>
+            <h2>Comparador: fibra monomode vs multimode</h2>
+            <p class="muted" style="margin:0">Transmet amb llum (vidre o plàstic): menys atenuació i immune a interferències i diafonia.</p>
+          </div>
+          <div class="seg" id="fiber-seg">
+            <button data-fiber="both" class="active">Comparació</button>
+            <button data-fiber="single">Monomode</button>
+            <button data-fiber="multi">Multimode</button>
+          </div>
+        </div>
+        <div class="stage" id="fiber-stage"></div>
+        <div class="controls-row">
+          <button class="btn btn-primary" id="fiber-pulse">Enviar pols de llum</button>
+          <span class="muted" style="font-size:12.5px">Observa com els 3 feixos multimode arriben en moments diferents (dispersió).</span>
+        </div>
+        <div class="table-wrap" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Característica</th><th>Monomode</th><th>Multimode</th></tr></thead>
+            <tbody class="tabular">
+              <tr><td><strong>Nucli</strong></td><td class="mono">9 µm</td><td class="mono">50 o 62,5 µm</td></tr>
+              <tr><td><strong>Cladding</strong></td><td class="mono">125 µm</td><td class="mono">125 µm</td></tr>
+              <tr><td><strong>Font de llum</strong></td><td>Làser (més car i complex)</td><td>LEDs (més econòmics)</td></tr>
+              <tr><td><strong>Dispersió i abast</strong></td><td>Mínima · fins a 100 km o més</td><td>Major · LAN per sota dels 500 m</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Parts i mode de transmissió</h3>
+          <p class="muted"><strong>Parts:</strong> nucli, cladding (125 µm, índex de refracció inferior) i capa de protecció plàstica.</p>
+          <p class="muted">A <strong>Ethernet</strong> s’usen en <strong>mode símplex</strong> (cal un <strong>parell de fibres</strong>). Operadors de telecomunicacions poden usar <strong>mode dúplex</strong> (una sola fibra en ambdós sentits).</p>
+        </div>
+        <div class="card">
+          <h3>Connectors habituals en LAN</h3>
+          <p class="mono" style="font-size:15px;font-weight:700;margin:8px 0">MTP/MPO · SC Duplex · LC</p>
+          <p class="muted" style="font-size:13px">Els més habituals en xarxes locals segons el document UD3.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05. SWITCH -->
+    <div class="section-panel" id="panel-switch">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px">
+          <h2>Simulació: switch vs hub</h2>
+          <div class="seg" id="sw-mode-seg">
+            <button data-sw="switch" class="active">Switch (per MAC)</button>
+            <button data-sw="hub">Hub (tots els ports)</button>
+          </div>
+        </div>
+        <div class="split">
+          <div>
+            <div class="stage" id="sw-stage"></div>
+            <div class="controls-row">
+              <button class="btn btn-primary" id="sw-send">Enviar paquet (PC-A → PC-D)</button>
+              <button class="btn btn-sec" id="sw-reset">Reiniciar</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="box-note" id="sw-msg">Prem «Enviar paquet» per observar com commuta dins la xarxa local.</div>
+            <div class="box-note">
+              <strong>Segons el PDF:</strong> el switch és el concentrador de la xarxa local. Rep les dades i les envia <strong>només al dispositiu destinatari</strong> usant les <strong>adreces MAC</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 06. ROUTER -->
+    <div class="section-panel" id="panel-router">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px">
+          <h2>Simulació: encaminament i assignació d’IP</h2>
+          <div class="seg" id="rt-dest-seg">
+            <button data-rt="internet" class="active">Destí: Internet</button>
+            <button data-rt="local">Destí: Xarxa local</button>
+          </div>
+        </div>
+        <div class="split">
+          <div>
+            <div class="stage" id="rt-stage"></div>
+            <div class="controls-row">
+              <button class="btn btn-primary" id="rt-send">Enviar paquet</button>
+              <button class="btn btn-sec" id="rt-ip">Assignar adreces IP</button>
+              <button class="btn btn-sec" id="rt-reset">Reiniciar</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="box-note" id="rt-msg">Prem «Enviar paquet» o «Assignar adreces IP».</div>
+            <div class="box-note">
+              <strong>Segons el PDF:</strong> el router connecta la xarxa local amb altres xarxes (com Internet), dirigeix els paquets entre xarxes i assigna adreces IP als dispositius locals.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 07. PUNT D'ACCÉS -->
+    <div class="section-panel" id="panel-ap">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px">
+          <h2>Simulació: punt d’accés (Access Point)</h2>
+          <div class="seg" id="ap-dir-seg">
+            <button data-dir="to-lan" class="active">WiFi → Cable</button>
+            <button data-dir="to-wifi">Cable → WiFi</button>
+          </div>
+        </div>
+        <div class="split">
+          <div>
+            <div class="stage" id="ap-stage"></div>
+            <div class="controls-row">
+              <button class="btn btn-primary" id="ap-send">Enviar paquet</button>
+              <button class="btn btn-sec" id="ap-poe">PoE: Actiu</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="box-note" id="ap-msg">Prem «Enviar paquet» per veure la connexió entre dispositius WiFi i el switch o router.</div>
+            <div class="box-note">
+              <strong>Segons el PDF:</strong> permet connectar equips sense fils (WiFi) a la xarxa local, transmetent i rebent dades entre aquests i el switch o router.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 08. QÜESTIONARI -->
+    <div class="section-panel" id="panel-quiz">
+      <div id="quiz-score-box" class="quiz-score" style="display:none"></div>
+      <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center">
+        <div>
+          <h2>Autoavaluació (12 preguntes)</h2>
+          <p class="muted tabular" id="quiz-tally" style="margin:0">Respostes: 0/12 · Encerts: 0</p>
+        </div>
+        <button class="btn btn-sec" id="quiz-reset">Reiniciar el qüestionari</button>
+      </div>
+      <div id="quiz-container" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <span>CFGM SMX · 1r curs · Mòdul de Xarxes Locals · RA2 · Font: UD3. Elements d’una xarxa local</span>
+  <span>Privacitat total: sense dades personals, cookies ni localStorage.</span>
+</footer>
+
+<script>
+(function(){
+  const SECTIONS = [{"id":"ethernet","number":"01","label":"Ethernet","shortLabel":"Ethernet","subtitle":"Conceptes previs de transmissió, IEEE 802.3, adreces MAC, CSMA/CD i trama","pdfPages":"Pàg. 1–5"},{"id":"poe","number":"02","label":"Power over Ethernet","shortLabel":"PoE","subtitle":"Energia i dades pel mateix cable de parells de coure","pdfPages":"Pàg. 5"},{"id":"cablejat","number":"03","label":"Cablejat","shortLabel":"Cablejat","subtitle":"Parells de coure trenats (U/UTP, F/UTP, S/FTP), connectors i NIC","pdfPages":"Pàg. 6–7, 9–10"},{"id":"fibra","number":"04","label":"Fibra òptica","shortLabel":"Fibra òptica","subtitle":"Estructura, dispersió, propagació monomode i multimode i connectors","pdfPages":"Pàg. 7–10"},{"id":"switch","number":"05","label":"Switch","shortLabel":"Switch","subtitle":"Concentrador de la xarxa local que commuta segons adreces MAC","pdfPages":"Pàg. 3–4, 10–11"},{"id":"router","number":"06","label":"Router","shortLabel":"Router","subtitle":"Connexió amb altres xarxes com Internet i assignació d’adreces IP","pdfPages":"Pàg. 11"},{"id":"ap","number":"07","label":"Punt d'accés","shortLabel":"Punt d'accés","subtitle":"Connexió de dispositius sense fils (WiFi) a la xarxa local cablejada","pdfPages":"Pàg. 11"},{"id":"quiz","number":"08","label":"Qüestionari d'autoavaluació","shortLabel":"Qüestionari","subtitle":"12 preguntes tipus test amb correcció immediata i explicació del PDF","pdfPages":"Repàs UD3"}];
+  const FRAME_FIELDS = [{"id":"preamble","name":"Preàmbul","bytes":"7 bytes","short":"Preàmbul","color":"#475569","description":"Camp de 7 bytes que s'utilitza per sincronitzar la transmissió de dades entre l'emissor i el receptor.","in64To1518":false},{"id":"sfd","name":"Frame Delimiter","bytes":"1 byte","short":"SFD","color":"#334155","description":"Delimitador d'inici de trama d'1 byte que apareix al diagrama del PDF just després del preàmbul de 7 bytes (junts sumen 8 bytes abans de l'adreça MAC de destinació).","in64To1518":false},{"id":"mac-dst","name":"MAC Destinació","bytes":"6 bytes","short":"MAC Dest.","color":"#0369a1","description":"Adreça física (48 bits = 6 bytes) del dispositiu destinatari de la trama. Permet identificar a qui va dirigida la comunicació.","in64To1518":true},{"id":"mac-src","name":"MAC Origen","bytes":"6 bytes","short":"MAC Orig.","color":"#0284c7","description":"Adreça física (48 bits = 6 bytes) del dispositiu emissor que envia la trama a la xarxa local.","in64To1518":true},{"id":"vlan","name":"Etiqueta opcional 802.1Q","bytes":"4 bytes (opc.)","short":"802.1Q","color":"#64748b","description":"Camp opcional de 4 bytes mostrat al diagrama del PDF. Si s'inclou, la trama oscil·la entre 64 i 1522 bytes i el mínim del camp de dades baixa a 42 bytes. El PDF no desenvolupa VLANs en aquesta unitat.","in64To1518":false},{"id":"type","name":"Tipus / Longitud","bytes":"2 bytes","short":"Tipus/Long.","color":"#0f766e","description":"Indica el tipus de dades que s'estan transmetent i la longitud del camp de dades real (excloent el farciment o padding).","in64To1518":true},{"id":"payload","name":"Camp de dades (Payload)","bytes":"46–1500 bytes","short":"Dades","color":"#d97706","description":"Informació que es vol transmetre. Té una mida màxima de 1500 bytes i un mínim de 46 bytes (42 bytes amb 802.1Q). Si la informació és menor de 46 bytes, s'afegeixen bytes de farciment (padding) per arribar al mínim.","in64To1518":true},{"id":"fcs","name":"FCS (Frame Check Sequence)","bytes":"4 bytes","short":"FCS / CRC","color":"#047857","description":"Camp de control d'errors de 4 bytes que permet detectar errors en la transmissió de dades utilitzant l'algorisme CRC (Cyclic Redundancy Check).","in64To1518":true},{"id":"ifg","name":"Inter-Frame Gap","bytes":"12 bytes","short":"IFG","color":"#94a3b8","description":"Separació entre trames de 12 bytes indicada al diagrama del PDF. Comptant-la juntament amb el preàmbul i el delimitador, l'espai total va de 84 a 1542 bytes.","in64To1518":false}];
+  const POE_STANDARDS = [{"id":"poe","nom":"PoE","estandar":"IEEE 802.3af","potencia":15.4,"potenciaText":"15,4 W","usos":"Càmeres IP, telèfons IP","deviceSample":"Càmera IP","pairsGigabit":2,"pairs100M":"2 lliures"},{"id":"poe-plus","nom":"PoE+","estandar":"IEEE 802.3at","potencia":30,"potenciaText":"30 W","usos":"Càmeres PTZ, Pantalles LED, punts d'accés Wi-Fi","deviceSample":"Punt d'accés Wi-Fi","pairsGigabit":2,"pairs100M":"2 lliures"},{"id":"poe-pp","nom":"PoE++","estandar":"IEEE 802.3bt Type3","potencia":60,"potenciaText":"60 W","usos":"Sis. videoconferència, Il·luminació LED, AP Wi-Fi 7","deviceSample":"Sistema de videoconferència","pairsGigabit":4,"pairs100M":"4 compartits"},{"id":"hi-poe","nom":"Hi-PoE","estandar":"IEEE 802.3bt Type4","potencia":90,"potenciaText":"90 W","usos":"Thin clients, AP Wi-Fi","deviceSample":"Thin client","pairsGigabit":4,"pairs100M":"4 compartits"}];
+  const COPPER_CABLES = [{"id":"utp","code":"U/UTP","fullName":"Unshielded Twisted Pair","alias":"Conegut popularment com UTP","individualShield":false,"globalShield":false,"grounding":false,"resistance":"Més susceptible a interferències electromagnètiques i a la diafonia (crosstalk)","costFlex":"Econòmic i fàcil d'instal·lar","description":"Format únicament pels parells trenats (actualment 4 parells), sense cap tipus de protecció addicional.","useCase":"És el tipus de cable més utilitzat en xarxes locals."},{"id":"ftp","code":"F/UTP","fullName":"Foiled Unshielded Twisted Pair","alias":"Conegut habitualment com FTP","individualShield":false,"globalShield":true,"grounding":true,"resistance":"Més resistent a les interferències externes que l'UTP","costFlex":"Més car i menys flexible","description":"Els parells trenats estan envoltats per una pantalla de metall (foil) que protegeix el cable de les interferències externes.","useCase":"Requereix connectors específics per a la instal·lació i una connexió a terra adequada per a la pantalla de metall."},{"id":"sftp","code":"S/FTP","fullName":"Shielded Folded Twisted Pair","alias":"Doble apantallament","individualShield":true,"globalShield":true,"grounding":true,"resistance":"Major resistència a les interferències i a la diafonia","costFlex":"Més car i menys flexible que els altres tipus","description":"Cada parell trenat està envoltat per una pantalla de metall individual, a més d'una pantalla global que cobreix tots els parells.","useCase":"Requereix una presa de terra adequada. Només s'usa en entorns amb moltes interferències electromagnètiques o on cal garantir la no interferència amb altres sistemes (per exemple, entorns hospitalaris o laboratoris)."}];
+  const QUIZ = [{"id":1,"topic":"Ethernet","sectionId":"ethernet","question":"Quines capes del model OSI defineix l'estàndard IEEE 802.3 (Ethernet) i quina versió es recomana per a xarxes locals noves?","options":["Capes 2 i 3; es recomana 1 GB Ethernet (1 Gbps)","Capes 1 i 2; es recomana 10G Ethernet (10 Gbps)","Capes 1 i 3; es recomana 100 G Ethernet","Capes 3 i 4; es recomana 400G Ethernet amb coure"],"correctIndex":1,"explanation":"Segons el document UD3, IEEE 802.3 (Ethernet) defineix els aspectes de les capes 1 i 2 del model OSI, i la versió 10G Ethernet (a 10 Gbps) és la recomanada per a xarxes locals noves. 400G i 800G són únicament amb fibra òptica.","pdfRef":"Pàg. 1"},{"id":2,"topic":"Ethernet","sectionId":"ethernet","question":"Com s'estructura una adreça física o MAC en les tecnologies de xarxa local?","options":["Té 32 bits en decimal: 16 per a la xarxa i 16 per a l'equip","Té 64 bits en binari assignats pel router cada vegada que es connecta","Té 48 bits en format hexadecimal: els 24 primers identifiquen el fabricant i els 24 següents l'equip","Té 48 bits compartits per tots els adaptadors de xarxa d'un mateix ordinador"],"correctIndex":2,"explanation":"L'adreça MAC (Medium Acces Control) té 48 bits (24 primers per al fabricant i 24 següents per a l'equip), es representa en hexadecimal (ex. 00:30:1b:b7:cd:b6) i és única per a cada adaptador de xarxa.","pdfRef":"Pàg. 2"},{"id":3,"topic":"Ethernet","sectionId":"ethernet","question":"Per què el protocol CSMA/CD ve deshabilitat per defecte en les xarxes Ethernet actuals?","options":["Perquè ha estat eliminat definitivament i no funciona amb cap dispositiu","Perquè Ethernet va passar a transmissió full dúplex, on no hi ha possibilitat de col·lisions","Perquè els hubs moderns impedeixen que dos equips escriguin a la vegada","Perquè les adreces IP eviten les col·lisions a la capa física"],"correctIndex":1,"explanation":"En treballar en mode full dúplex no hi ha possibilitat de col·lisions i per això CSMA/CD ve deshabilitat per defecte. No s'ha eliminat: s'activa automàticament si es connecta un dispositiu antic a una xarxa moderna (o a la inversa) per mantenir la compatibilitat.","pdfRef":"Pàg. 4"},{"id":4,"topic":"Ethernet","sectionId":"ethernet","question":"Què passa en una trama Ethernet si la informació del camp de dades és inferior a 46 bytes?","options":["La trama es descarta automàticament i s'activa el CSMA/CD","S'afegeixen bytes de farciment (padding) fins arribar al mínim de 46 bytes","S'envia igualment amb una longitud total inferior a 64 bytes","Es redueix el camp FCS per compensar la diferència de mida"],"correctIndex":1,"explanation":"La trama Ethernet té una longitud variable de 64 a 1518 bytes, amb un camp de dades mínim de 46 bytes i màxim de 1500 bytes (42 bytes mínims amb etiqueta 802.1Q). Si les dades són menors de 46 bytes, s'hi afegeix farciment (padding).","pdfRef":"Pàg. 4–5"},{"id":5,"topic":"PoE","sectionId":"poe","question":"En Gigabit Ethernet (1000BASE-T), com es combinen dades i energia elèctrica amb PoE++ i Hi-PoE?","options":["Usen 2 parells per a dades i deixen els altres 2 parells lliures només per a electricitat","Cal un segon cable de xarxa independent exclusiu per a l'alimentació","S'utilitzen els 4 parells per subministrar energia elèctrica simultàniament amb les dades","No es pot fer servir PoE en enllaços de 1000BASE-T"],"correctIndex":2,"explanation":"A 100BASE-TX només s'usen 2 parells per a dades i queden 2 parells lliures per a energia (PoE i PoE+). A 1000BASE-T tots 4 parells porten dades: PoE i PoE+ injecten energia en 2 parells combinant dades i electricitat, mentre que PoE++ i Hi-PoE utilitzen els 4 parells simultàniament.","pdfRef":"Pàg. 5"},{"id":6,"topic":"PoE","sectionId":"poe","question":"Quina potència màxima subministra l'estàndard IEEE 802.3at (PoE+) i quin dispositiu és un ús típic?","options":["15,4 W · Thin clients","30 W · Càmeres PTZ, pantalles LED o punts d'accés Wi-Fi","60 W · Telèfons IP bàsics","90 W · Càmeres IP bàsiques"],"correctIndex":1,"explanation":"D'acord amb la taula del PDF: PoE (802.3af) = 15,4 W; PoE+ (802.3at) = 30 W (càmeres PTZ, pantalles LED, punts d'accés Wi-Fi); PoE++ (802.3bt Type3) = 60 W; Hi-PoE (802.3bt Type4) = 90 W.","pdfRef":"Pàg. 5"},{"id":7,"topic":"Cablejat","sectionId":"cablejat","question":"Quin tipus de cable de parells trenats disposa de pantalla de metall individual a cada parell i una pantalla global?","options":["U/UTP (UTP)","F/UTP (FTP)","S/FTP","Cap dels anteriors: només la fibra òptica té protecció contra interferències"],"correctIndex":2,"explanation":"El cable S/FTP (Shielded Folded Twisted Pair) incorpora una pantalla de metall individual per a cada parell trenat i una pantalla global per a tots els parells. Requereix presa de terra i s'usa en entorns amb moltes interferències, com hospitals o laboratoris.","pdfRef":"Pàg. 6–7"},{"id":8,"topic":"Cablejat","sectionId":"cablejat","question":"Quin connector apantallat per a cables de parells està pensat per a versions de 10G Ethernet en endavant (cat. 7 i superiors) i és compatible amb endolls RJ-45?","options":["RJ-45","LC","GG-45","SC Duplex"],"correctIndex":2,"explanation":"El PDF indica que RJ-45 és el connector normalitzat (i RJ-49 la seva versió apantallada), mentre que el GG-45 ofereix apantallament per a 10G Ethernet en endavant (cat. 7 i superiors) i és compatible amb endolls RJ-45.","pdfRef":"Pàg. 9"},{"id":9,"topic":"Fibra òptica","sectionId":"fibra","question":"Quina característica diferencia correctament la fibra òptica monomode de la fibra multimode?","options":["La monomode té un nucli de 50 µm, usa LEDs i no supera els 500 m","La monomode té un nucli de 9 µm, propaga un únic feix de llum amb làser i arriba a 100 km o més","La multimode propaga un únic feix de llum i té una dispersió mínima","La multimode utilitza un làser més car i complex que els LEDs"],"correctIndex":1,"explanation":"La fibra monomode té un nucli de 9 µm, propaga un únic feix de llum usant un làser (dispersió mínima, fins a 100 km o més). La multimode té un nucli de 50 o 62,5 µm, usa LEDs i propaga diversos feixos (major dispersió, en LAN per sota dels 500 m).","pdfRef":"Pàg. 7–9"},{"id":10,"topic":"Switch","sectionId":"switch","question":"Quina és la diferència principal entre un switch i un hub en una xarxa local?","options":["El hub envia les dades només al destinatari i el switch a tots els ports","El switch només envia les dades al port destinatari usant les adreces MAC, reduint el domini de col·lisions a un únic enllaç","El switch connecta la xarxa local amb Internet i el hub assigna adreces IP","Tots dos repliquen exactament el funcionament d'un bus i provoquen les mateixes col·lisions"],"correctIndex":1,"explanation":"Els hubs enviaven les dades rebudes a tots els ports, creant un únic domini de col·lisions a tota la xarxa local. El switch concentra els equips i envia les dades només al dispositiu destinatari usant les adreces MAC.","pdfRef":"Pàg. 3–4, 10"},{"id":11,"topic":"Router","sectionId":"router","question":"Quines dues funcions del router s'expliquen explícitament al document UD3?","options":["Injectar energia PoE i evitar la diafonia als cables UTP","Dirigir els paquets entre diferents xarxes (com Internet) i assignar adreces IP als dispositius de la xarxa local","Sincronitzar el preàmbul de 7 bytes i calcular el CRC de la trama","Connectar equips WiFi a un hub en topologia en bus"],"correctIndex":1,"explanation":"El PDF defineix el router com el dispositiu que permet connectar la xarxa local amb altres xarxes (com ara Internet), dirigint els paquets de dades entre les diferents xarxes i assignant adreces IP als dispositius de la xarxa local.","pdfRef":"Pàg. 11"},{"id":12,"topic":"Punt d'accés","sectionId":"ap","question":"Quina és la funció principal d'un punt d'accés (Access Point) dins d'una xarxa local?","options":["Substituir el cablejat de fibra òptica en enllaços de 100 km","Transmetre i rebre dades entre els dispositius sense fils (WiFi) i el switch o router de la xarxa local","Convertir una trama Ethernet de 1500 bytes en una de 46 bytes","Protegir els parells de coure amb una pantalla de metall connectada a terra"],"correctIndex":1,"explanation":"L'access point permet connectar els equips sense fils (WiFi) a la xarxa local, encarregant-se de transmetre i rebre les dades entre aquests dispositius sense fils i el switch o router de la xarxa local.","pdfRef":"Pàg. 11"}];
+
+  let activeSection = 'ethernet';
+  const answers = {};
+
+  const navDesk = document.getElementById('desktop-nav');
+  const navMob = document.getElementById('mobile-tabs');
+  const themeBtn = document.getElementById('theme-toggle');
+  let isDark = false;
+  themeBtn.onclick = () => {
+    isDark = !isDark;
+    document.documentElement.classList.toggle('dark', isDark);
+    themeBtn.textContent = isDark ? 'Mode clar' : 'Mode fosc';
+    themeBtn.setAttribute('aria-pressed', String(isDark));
+  };
+
+  function renderNav(){
+    navDesk.innerHTML = SECTIONS.map(s =>
+      '<button class="nav-btn ' + (s.id === activeSection ? 'active' : '') + '" data-sec="' + s.id + '">' +
+      '<span class="nav-num">' + s.number + '</span><span>' + s.shortLabel + '</span></button>'
+    ).join('');
+    navMob.innerHTML = SECTIONS.map(s =>
+      '<button class="' + (s.id === activeSection ? 'active' : '') + '" data-sec="' + s.id + '">' +
+      s.number + '. ' + s.shortLabel + '</button>'
+    ).join('');
+    const cur = SECTIONS.find(s => s.id === activeSection);
+    document.getElementById('hero-kicker').textContent = 'Apartat ' + cur.number + ' · ' + cur.pdfPages + ' · RA2';
+    document.getElementById('hero-title').textContent = cur.label;
+    document.getElementById('hero-subtitle').textContent = cur.subtitle;
+    document.querySelectorAll('.section-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + activeSection));
+    document.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { activeSection = b.dataset.sec; renderNav(); window.scrollTo({top:0, behavior:'smooth'}); });
+  }
+
+  /* 01. Duplex */
+  let duplex = 'simplex';
+  function renderDuplex(){
+    const desc = {
+      simplex: '<strong>Símplex:</strong> un sol sentit, un únic emissor. Exemple del PDF: la TV.',
+      half: '<strong>Half dúplex:</strong> dos sentits de manera alternativa. Exemple del PDF: els walkie.',
+      full: '<strong>Full dúplex:</strong> dos sentits de forma simultània. Exemple del PDF: telèfon.'
+    };
+    document.getElementById('duplex-desc').innerHTML = desc[duplex];
+    let lines = '';
+    if (duplex === 'simplex') {
+      lines = '<line x1="94" y1="45" x2="316" y2="45" stroke="#0284c7" stroke-width="3" stroke-dasharray="8 6" class="flow"/><polygon points="322,45 310,39 310,51" fill="#0284c7"/>';
+    } else if (duplex === 'half') {
+      lines = '<line x1="94" y1="34" x2="316" y2="34" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="8 8" class="flow"/><polygon points="322,34 312,29 312,39" fill="#0284c7"/>' +
+              '<line x1="322" y1="58" x2="100" y2="58" stroke="#d97706" stroke-width="2.5" stroke-dasharray="8 8" opacity="0.7"/><polygon points="94,58 104,53 104,63" fill="#d97706"/>';
+    } else {
+      lines = '<line x1="94" y1="34" x2="316" y2="34" stroke="#0284c7" stroke-width="2.8" stroke-dasharray="8 6" class="flow"/><polygon points="322,34 312,29 312,39" fill="#0284c7"/>' +
+              '<line x1="322" y1="58" x2="100" y2="58" stroke="#059669" stroke-width="2.8" stroke-dasharray="8 6" class="flow"/><polygon points="94,58 104,53 104,63" fill="#059669"/>';
+    }
+    document.getElementById('duplex-stage').innerHTML =
+      '<svg viewBox="0 0 420 90"><rect x="10" y="20" width="84" height="50" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>' +
+      '<text x="52" y="49" text-anchor="middle" font-size="12" font-weight="700">Emissor</text>' +
+      '<rect x="326" y="20" width="84" height="50" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>' +
+      '<text x="368" y="49" text-anchor="middle" font-size="12" font-weight="700">Receptor</text>' + lines + '</svg>';
+  }
+  document.querySelectorAll('#duplex-seg button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#duplex-seg button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); duplex = b.dataset.duplex; renderDuplex();
+  });
+
+  /* 01. Ethernet Hub/Switch sim */
+  let ethTopo = 'hub', ethState = 'idle', ethTimer = null;
+  function renderEth(){
+    const c1 = ethState === 'collision' ? '#dc2626' : (ethState === 'send' || ethState === 'fwd' ? '#0284c7' : '#94a3b8');
+    const c2 = ethState === 'collision' ? '#dc2626' : (ethState === 'fwd' ? '#059669' : '#94a3b8');
+    const flood = ethTopo === 'hub' && ethState === 'fwd';
+    document.getElementById('eth-stage').innerHTML =
+      '<svg viewBox="0 0 600 220">' +
+      '<line x1="100" y1="110" x2="250" y2="110" stroke="' + c1 + '" stroke-width="' + (ethState==='idle'?2.5:4) + '" ' + (ethState!=='idle'?'stroke-dasharray="10 6" class="flow"':'') + '/>' +
+      '<line x1="350" y1="110" x2="500" y2="110" stroke="' + c2 + '" stroke-width="' + (ethState==='fwd'||ethState==='collision'?4:2.5) + '" ' + (ethState==='fwd'||ethState==='collision'?'stroke-dasharray="10 6" class="flow"':'') + '/>' +
+      '<line x1="300" y1="84" x2="300" y2="48" stroke="' + (flood?'#d97706':'#94a3b8') + '" stroke-width="' + (flood?3.5:2) + '" ' + (flood?'stroke-dasharray="8 6" class="flow"':'') + '/>' +
+      '<line x1="300" y1="136" x2="300" y2="172" stroke="' + (flood?'#d97706':'#94a3b8') + '" stroke-width="' + (flood?3.5:2) + '" ' + (flood?'stroke-dasharray="8 6" class="flow"':'') + '/>' +
+      '<rect x="246" y="84" width="108" height="52" rx="8" fill="' + (ethState==='collision'?'#fef2f2':'#0f172a') + '" stroke="' + (ethState==='collision'?'#dc2626':'#0369a1') + '" stroke-width="2"/>' +
+      '<text x="300" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="' + (ethState==='collision'?'#b91c1c':'#fff') + '">' + (ethTopo==='hub'?'Hub0':'Switch0') + '</text>' +
+      '<rect x="24" y="86" width="76" height="48" rx="8" fill="#fff" stroke="#0284c7" stroke-width="2"/><text x="62" y="114" text-anchor="middle" font-size="12" font-weight="700">PC0</text>' +
+      '<rect x="500" y="86" width="76" height="48" rx="8" fill="' + (ethState==='fwd'?'#ecfdf5':'#fff') + '" stroke="' + (ethState==='fwd'?'#059669':'#0284c7') + '" stroke-width="2"/><text x="538" y="114" text-anchor="middle" font-size="12" font-weight="700">PC2</text>' +
+      '<rect x="260" y="10" width="80" height="38" rx="6" fill="' + (flood?'#fffbeb':'#fff') + '" stroke="#cbd5e1"/><text x="300" y="34" text-anchor="middle" font-size="11" font-weight="600">PC1</text>' +
+      '<rect x="260" y="172" width="80" height="38" rx="6" fill="' + (flood?'#fffbeb':'#fff') + '" stroke="#cbd5e1"/><text x="300" y="196" text-anchor="middle" font-size="11" font-weight="600">PC3</text>' +
+      '</svg>';
+  }
+  document.querySelectorAll('#eth-topo-seg button').forEach(b => b.onclick = () => {
+    clearTimeout(ethTimer); ethTopo = b.dataset.topo; ethState = 'idle';
+    document.querySelectorAll('#eth-topo-seg button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('eth-status').className = 'box-note';
+    document.getElementById('eth-status').textContent = ethTopo==='hub' ? 'Hub: un únic domini de col·lisions.' : 'Switch: cada enllaç és independent (full dúplex).';
+    renderEth();
+  });
+  document.getElementById('eth-send').onclick = () => {
+    clearTimeout(ethTimer); ethState = 'send'; renderEth();
+    document.getElementById('eth-status').className = 'box-note';
+    document.getElementById('eth-status').textContent = 'PC0 envia la trama cap a la MAC de PC2.';
+    ethTimer = setTimeout(() => {
+      ethState = 'fwd'; renderEth();
+      document.getElementById('eth-status').className = 'box-note box-ok';
+      document.getElementById('eth-status').textContent = ethTopo==='hub'
+        ? 'El hub replica la trama a TOTS els ports (PC1, PC2 i PC3).'
+        : 'El switch envia la trama NOMÉS al port de PC2. Sense col·lisions!';
+    }, 850);
+  };
+  document.getElementById('eth-col').onclick = () => {
+    clearTimeout(ethTimer);
+    if (ethTopo === 'switch') {
+      ethState = 'fwd'; renderEth();
+      document.getElementById('eth-status').className = 'box-note box-ok';
+      document.getElementById('eth-status').textContent = 'En full dúplex amb switch no hi ha col·lisions (CSMA/CD deshabilitat per defecte).';
+      return;
+    }
+    ethState = 'collision'; renderEth();
+    document.getElementById('eth-status').className = 'box-note box-err';
+    document.getElementById('eth-status').textContent = 'Col·lisió! PC0 i PC2 han enviat a la vegada. CSMA/CD atura els enviaments i espera un temps aleatori.';
+  };
+  document.getElementById('eth-reset').onclick = () => { clearTimeout(ethTimer); ethState = 'idle'; document.getElementById('eth-status').className='box-note'; document.getElementById('eth-status').textContent='Simulació reiniciada.'; renderEth(); };
+
+  /* Frame Explorer */
+  let selField = 'payload';
+  function renderFrame(){
+    document.getElementById('frame-bar').innerHTML = FRAME_FIELDS.map(f =>
+      '<button class="frame-cell ' + (f.id===selField?'active':'') + '" data-fid="' + f.id + '">' +
+      '<div class="frame-stripe" style="background:' + f.color + '"></div>' +
+      '<div style="font-size:11.5px;font-weight:700">' + f.short + '</div>' +
+      '<div class="mono" style="font-size:10.5px;opacity:0.75">' + f.bytes + '</div></button>'
+    ).join('');
+    const f = FRAME_FIELDS.find(x => x.id === selField);
+    document.getElementById('frame-detail').innerHTML = '<strong>' + f.name + ' (' + f.bytes + '):</strong> ' + f.description;
+    document.querySelectorAll('[data-fid]').forEach(b => b.onclick = () => { selField = b.dataset.fid; renderFrame(); });
+  }
+  const padSlider = document.getElementById('pad-slider');
+  function renderPad(){
+    const v = Number(padSlider.value);
+    const pad = v < 46 ? 46 - v : 0;
+    document.getElementById('pad-val').textContent = v + ' B';
+    document.getElementById('pad-summary').textContent = 'Padding afegit: ' + pad + ' B · Trama total (sense preàmbul/IFG): ' + (18 + v + pad) + ' B';
+  }
+  padSlider.oninput = renderPad;
+
+  /* 02. PoE */
+  let poeOn = true, poeDev = 'switch-poe', poeSpd = '1000base-t', poeStdId = 'poe-plus';
+  function renderPoe(){
+    const s = POE_STANDARDS.find(x => x.id === poeStdId);
+    const btn = document.getElementById('poe-toggle');
+    btn.textContent = poeOn ? 'Tallar alimentació PoE' : 'Activar alimentació PoE';
+    btn.className = poeOn ? 'btn btn-amber' : 'btn btn-primary';
+    let rows = '';
+    for (let i=0;i<4;i++){
+      const y = 66 + i*38;
+      const data = poeSpd === '1000base-t' ? true : i < 2;
+      const pwr = poeOn && (poeSpd === '100base-tx' ? (s.pairsGigabit===2 ? i>=2 : true) : (s.pairsGigabit===2 ? i<2 : true));
+      rows += '<text x="190" y="'+(y-7)+'" font-size="10" fill="#475569">Parell '+(i+1)+'</text>' +
+              '<line x1="190" y1="'+y+'" x2="418" y2="'+y+'" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>' +
+              (data?'<line x1="190" y1="'+(pwr?y-2:y)+'" x2="418" y2="'+(pwr?y-2:y)+'" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="10 6" class="flow"/>':'') +
+              (pwr?'<line x1="190" y1="'+(data?y+2.5:y)+'" x2="418" y2="'+(data?y+2.5:y)+'" stroke="#d97706" stroke-width="2.5" stroke-dasharray="8 8" class="flow"/>':'');
+    }
+    document.getElementById('poe-stage').innerHTML =
+      '<svg viewBox="0 0 600 220">' +
+      '<rect x="16" y="46" width="150" height="128" rx="10" fill="#0f172a" stroke="'+(poeOn?'#d97706':'#64748b')+'" stroke-width="2"/>' +
+      '<text x="91" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">'+(poeDev==='switch-poe'?'Switch PoE':'Switch + Injector')+'</text>' +
+      '<text x="91" y="122" text-anchor="middle" font-size="10" fill="'+(poeOn?'#fbbf24':'#94a3b8')+'">'+(poeOn?s.potenciaText:'PoE apagat')+'</text>' +
+      '<rect x="176" y="34" width="256" height="156" rx="10" fill="#fff" stroke="#cbd5e1"/>' + rows +
+      '<rect x="444" y="46" width="140" height="128" rx="10" fill="'+(poeOn?'#fffbeb':'#f1f5f9')+'" stroke="'+(poeOn?'#d97706':'#94a3b8')+'" stroke-width="2"/>' +
+      '<text x="514" y="102" text-anchor="middle" font-size="11.5" font-weight="700">'+s.deviceSample+'</text>' +
+      '<text x="514" y="122" text-anchor="middle" font-size="10" font-weight="600" fill="'+(poeOn?'#047857':'#b91c1c')+'">'+(poeOn?'Alimentat':'Apagat')+'</text>' +
+      '<text x="514" y="140" text-anchor="middle" font-size="9.5" fill="#475569">'+s.estandar+' · '+s.potenciaText+'</text></svg>';
+    document.getElementById('poe-note').textContent = poeDev==='switch-poe'
+      ? 'Switch PoE: injecta energia directament als ports sense injector addicional.'
+      : 'Injector PoE: s’interposa entre el switch i el dispositiu alimentat.';
+  }
+  document.getElementById('poe-toggle').onclick = () => { poeOn = !poeOn; renderPoe(); };
+  document.querySelectorAll('#poe-dev-seg button').forEach(b => b.onclick = () => { document.querySelectorAll('#poe-dev-seg button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); poeDev=b.dataset.dev; renderPoe(); });
+  document.querySelectorAll('#poe-speed-seg button').forEach(b => b.onclick = () => { document.querySelectorAll('#poe-speed-seg button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); poeSpd=b.dataset.spd; renderPoe(); });
+  document.getElementById('poe-std-sel').onchange = (e) => { poeStdId = e.target.value; renderPoe(); };
+
+  /* 03. Cablejat */
+  let twisted = true, noise = true, cableId = 'utp';
+  function renderTwist(){
+    const bad = !twisted && noise;
+    const wire = twisted
+      ? '<path d="M98 78 Q135 128 172 95 T246 95 T320 95 T394 95 L426 78" fill="none" stroke="#0284c7" stroke-width="3.5"/><path d="M98 112 Q135 62 172 95 T246 95 T320 95 T394 95 L426 112" fill="none" stroke="#d97706" stroke-width="3.5"/>'
+      : '<line x1="98" y1="80" x2="426" y2="80" stroke="'+(bad?'#dc2626':'#0284c7')+'" stroke-width="4"/><line x1="98" y1="112" x2="426" y2="112" stroke="#0f766e" stroke-width="4"/>';
+    document.getElementById('twist-stage').innerHTML =
+      '<svg viewBox="0 0 580 155">' +
+      (noise?'<rect x="190" y="10" width="160" height="28" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="270" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">Interferència (motor)</text>':'') +
+      '<rect x="14" y="64" width="84" height="62" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="56" y="99" text-anchor="middle" font-size="12" font-weight="700">Emissor</text>' +
+      wire +
+      '<rect x="426" y="60" width="140" height="70" rx="8" fill="'+(bad?'#fef2f2':'#ecfdf5')+'" stroke="'+(bad?'#dc2626':'#059669')+'" stroke-width="2"/>' +
+      '<text x="496" y="90" text-anchor="middle" font-size="12" font-weight="700">Receptor</text>' +
+      '<text x="496" y="110" text-anchor="middle" font-size="10.5" font-weight="600" fill="'+(bad?'#b91c1c':'#047857')+'">'+(bad?'Dades alterades':'Soroll cancel·lat')+'</text></svg>';
+    document.getElementById('noise-btn').textContent = noise ? 'Desactivar interferència (motor)' : 'Activar interferència (motor)';
+    document.getElementById('twist-msg').textContent = bad ? 'Sense trenar, el fil proper capta més soroll.' : 'La tensió es mesura com a diferència entre els dos fils del parell.';
+  }
+  document.querySelectorAll('#twist-seg button').forEach(b => b.onclick = () => { document.querySelectorAll('#twist-seg button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); twisted = b.dataset.twist==='1'; renderTwist(); });
+  document.getElementById('noise-btn').onclick = () => { noise = !noise; renderTwist(); };
+
+  function renderCable(){
+    const c = COPPER_CABLES.find(x => x.id === cableId);
+    const pairs = [{x:100,y:82,a:'#0284c7',b:'#bae6fd'},{x:156,y:82,a:'#d97706',b:'#fde68a'},{x:100,y:138,a:'#059669',b:'#a7f3d0'},{x:156,y:138,a:'#92400e',b:'#fed7aa'}];
+    const pairsSvg = pairs.map(p => (c.individualShield?'<circle cx="'+p.x+'" cy="'+p.y+'" r="23" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>':'') +
+      '<circle cx="'+(p.x-7)+'" cy="'+p.y+'" r="8" fill="'+p.a+'"/><circle cx="'+(p.x+7)+'" cy="'+p.y+'" r="8" fill="'+p.b+'" stroke="#334155" stroke-width="0.6"/>').join('');
+    document.getElementById('cable-stage').innerHTML =
+      '<svg viewBox="0 0 256 220" style="max-width:240px;margin:0 auto"><circle cx="128" cy="110" r="88" fill="#334155"/>' +
+      (c.globalShield?'<circle cx="128" cy="110" r="76" fill="#cbd5e1" stroke="#64748b" stroke-width="3" '+(c.id==='sftp'?'stroke-dasharray="6 3"':'')+'/>':'') +
+      '<circle cx="128" cy="110" r="68" fill="#f8fafc"/>' + pairsSvg + '</svg>';
+    document.getElementById('cable-detail').innerHTML =
+      '<h3>'+c.code+' · '+c.fullName+'</h3><p class="muted">'+c.description+'</p>' +
+      '<p style="font-size:13.5px"><strong>Resistència:</strong> '+c.resistance+'</p>' +
+      '<p style="font-size:13.5px"><strong>Cost / flexibilitat:</strong> '+c.costFlex+'</p>' +
+      '<p style="font-size:13.5px"><strong>Ús / instal·lació:</strong> '+c.useCase+'</p>';
+  }
+  document.querySelectorAll('#cable-seg button').forEach(b => b.onclick = () => { document.querySelectorAll('#cable-seg button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); cableId = b.dataset.cable; renderCable(); });
+
+  /* 04. Fibra */
+  let fiberView = 'both', fiberKey = 0;
+  function renderFiber(){
+    let html = '';
+    if (fiberView === 'both' || fiberView === 'single') {
+      html += '<svg id="fib-sm-' + fiberKey + '" viewBox="0 0 600 84" style="margin-bottom:10px">' +
+        '<rect x="54" y="10" width="420" height="64" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>' +
+        '<rect x="54" y="36" width="420" height="12" fill="#fef08a" stroke="#ca8a04"/>' +
+        '<path id="sm-p-' + fiberKey + '" d="M54 42 L474 42" fill="none" stroke="#fca5a5" stroke-width="2" stroke-dasharray="8 6"/>' +
+        '<circle r="5" fill="#dc2626" stroke="#fff" stroke-width="1.3"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#sm-p-' + fiberKey + '"/></animateMotion></circle>' +
+        '<rect x="8" y="28" width="46" height="28" rx="4" fill="#991b1b"/><text x="31" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Làser</text>' +
+        '<text x="264" y="25" text-anchor="middle" font-size="10" fill="#334155">Monomode (nucli 9 µm) · fins a 100 km o més</text>' +
+        '<rect x="486" y="10" width="104" height="64" rx="6" fill="#fff" stroke="#cbd5e1"/><path d="M498 58 Q528 58 534 32 Q538 22 542 32 Q548 58 578 58" fill="rgba(5,150,105,0.2)" stroke="#059669" stroke-width="2"/><text x="538" y="70" text-anchor="middle" font-size="8.5" fill="#047857">Pols nítid</text></svg>';
+    }
+    if (fiberView === 'both' || fiberView === 'multi') {
+      html += '<svg id="fib-mm-' + fiberKey + '" viewBox="0 0 600 92">' +
+        '<rect x="54" y="10" width="420" height="72" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>' +
+        '<rect x="54" y="24" width="420" height="44" fill="#fef08a" stroke="#ca8a04"/>' +
+        '<path id="mm-d-' + fiberKey + '" d="M54 46 L474 46" fill="none" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="6 6"/>' +
+        '<path id="mm-m-' + fiberKey + '" d="M54 46 L150 67 L260 25 L370 67 L474 44" fill="none" stroke="#fcd34d" stroke-width="1.6" stroke-dasharray="6 6"/>' +
+        '<path id="mm-s-' + fiberKey + '" d="M54 46 L112 25 L192 67 L272 25 L352 67 L432 25 L474 52" fill="none" stroke="#fca5a5" stroke-width="1.6" stroke-dasharray="6 6"/>' +
+        '<circle r="4.5" fill="#0284c7" stroke="#fff" stroke-width="1.2"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#mm-d-' + fiberKey + '"/></animateMotion></circle>' +
+        '<circle r="4.5" fill="#d97706" stroke="#fff" stroke-width="1.2"><animateMotion dur="1.9s" repeatCount="indefinite"><mpath href="#mm-m-' + fiberKey + '"/></animateMotion></circle>' +
+        '<circle r="4.5" fill="#dc2626" stroke="#fff" stroke-width="1.2"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#mm-s-' + fiberKey + '"/></animateMotion></circle>' +
+        '<rect x="8" y="32" width="46" height="28" rx="4" fill="#b45309"/><text x="31" y="50" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">LED</text>' +
+        '<text x="264" y="20" text-anchor="middle" font-size="10" fill="#334155">Multimode (nucli 50 / 62,5 µm) · LAN &lt; 500 m</text>' +
+        '<rect x="486" y="10" width="104" height="72" rx="6" fill="#fff" stroke="#cbd5e1"/><path d="M496 62 Q508 42 538 42 Q568 42 580 62" fill="rgba(217,119,6,0.22)" stroke="#d97706" stroke-width="2"/><text x="538" y="75" text-anchor="middle" font-size="8.5" fill="#b45309">Pols dispers</text></svg>';
+    }
+    document.getElementById('fiber-stage').innerHTML = html;
+  }
+  document.querySelectorAll('#fiber-seg button').forEach(b => b.onclick = () => { document.querySelectorAll('#fiber-seg button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); fiberView = b.dataset.fiber; renderFiber(); });
+  document.getElementById('fiber-pulse').onclick = () => { fiberKey++; renderFiber(); };
+
+  /* 05. Switch */
+  let swMode='switch', swPhase='idle', swT=null;
+  function renderSw(){
+    const flood = swMode==='hub' && swPhase==='fwd';
+    document.getElementById('sw-stage').innerHTML =
+      '<svg viewBox="0 0 560 220">' +
+      '<line x1="88" y1="54" x2="280" y2="110" stroke="'+(swPhase!=='idle'?'#0284c7':'#94a3b8')+'" stroke-width="'+(swPhase!=='idle'?4:2)+'" '+(swPhase!=='idle'?'stroke-dasharray="10 6" class="flow"':'')+'/>' +
+      '<line x1="472" y1="166" x2="280" y2="110" stroke="'+(swPhase==='fwd'?'#059669':'#94a3b8')+'" stroke-width="'+(swPhase==='fwd'?4:2)+'" '+(swPhase==='fwd'?'stroke-dasharray="10 6" class="flow"':'')+'/>' +
+      '<line x1="472" y1="54" x2="280" y2="110" stroke="'+(flood?'#d97706':'#94a3b8')+'" stroke-width="'+(flood?3.5:2)+'" '+(flood?'stroke-dasharray="8 6" class="flow"':'')+'/>' +
+      '<line x1="88" y1="166" x2="280" y2="110" stroke="'+(flood?'#d97706':'#94a3b8')+'" stroke-width="'+(flood?3.5:2)+'" '+(flood?'stroke-dasharray="8 6" class="flow"':'')+'/>' +
+      '<rect x="220" y="80" width="120" height="60" rx="8" fill="#0f172a"/><text x="280" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">'+(swMode==='switch'?'Switch':'Hub')+'</text>' +
+      '<rect x="20" y="30" width="110" height="48" rx="8" fill="#fff" stroke="#0284c7" stroke-width="2"/><text x="75" y="58" text-anchor="middle" font-size="11.5" font-weight="700">PC-A (origen)</text>' +
+      '<rect x="430" y="30" width="110" height="48" rx="8" fill="'+(flood?'#fffbeb':'#fff')+'" stroke="#cbd5e1"/><text x="485" y="58" text-anchor="middle" font-size="11.5" font-weight="600">PC-B</text>' +
+      '<rect x="20" y="142" width="110" height="48" rx="8" fill="'+(flood?'#fffbeb':'#fff')+'" stroke="#cbd5e1"/><text x="75" y="170" text-anchor="middle" font-size="11.5" font-weight="600">PC-C</text>' +
+      '<rect x="430" y="142" width="110" height="48" rx="8" fill="'+(swPhase==='fwd'?'#ecfdf5':'#fff')+'" stroke="'+(swPhase==='fwd'?'#059669':'#0284c7')+'" stroke-width="2"/><text x="485" y="170" text-anchor="middle" font-size="11.5" font-weight="700">PC-D (destí)</text></svg>';
+  }
+  document.querySelectorAll('#sw-mode-seg button').forEach(b => b.onclick = () => { clearTimeout(swT); swMode=b.dataset.sw; swPhase='idle'; document.querySelectorAll('#sw-mode-seg button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderSw(); });
+  document.getElementById('sw-send').onclick = () => {
+    clearTimeout(swT); swPhase='to'; renderSw(); document.getElementById('sw-msg').textContent='PC-A envia el paquet adreçat a la MAC de PC-D.';
+    swT=setTimeout(()=>{ swPhase='fwd'; renderSw(); document.getElementById('sw-msg').textContent = swMode==='switch' ? 'El switch només envia el paquet al port de PC-D usant la seva MAC.' : 'El hub envia el paquet a TOTS els ports.'; }, 750);
+  };
+  document.getElementById('sw-reset').onclick = () => { clearTimeout(swT); swPhase='idle'; renderSw(); document.getElementById('sw-msg').textContent='Reiniciat.'; };
+
+  /* 06. Router */
+  let rtDest='internet', rtPhase='idle', rtIp=false, rtT=null;
+  function renderRt(){
+    document.getElementById('rt-stage').innerHTML =
+      '<svg viewBox="0 0 580 210">' +
+      '<line x1="112" y1="68" x2="178" y2="105" stroke="'+(rtPhase!=='idle'?'#0284c7':'#94a3b8')+'" stroke-width="3" '+(rtPhase!=='idle'?'stroke-dasharray="8 6" class="flow"':'')+'/>' +
+      '<line x1="112" y1="146" x2="178" y2="112" stroke="'+(rtPhase==='loc'?'#059669':'#94a3b8')+'" stroke-width="3" '+(rtPhase==='loc'?'stroke-dasharray="8 6" class="flow"':'')+'/>' +
+      '<line x1="274" y1="108" x2="322" y2="108" stroke="'+(rtPhase==='wan'?'#0284c7':rtIp?'#d97706':'#94a3b8')+'" stroke-width="3" '+(rtPhase==='wan'||rtIp?'stroke-dasharray="8 6" class="flow"':'')+'/>' +
+      '<line x1="412" y1="108" x2="462" y2="108" stroke="'+(rtPhase==='wan'?'#059669':'#94a3b8')+'" stroke-width="3.5" '+(rtPhase==='wan'?'stroke-dasharray="10 6" class="flow"':'')+'/>' +
+      '<rect x="16" y="42" width="96" height="50" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.8"/><text x="64" y="65" text-anchor="middle" font-size="11.5" font-weight="700">PC1</text><text x="64" y="81" text-anchor="middle" font-size="9" fill="#b45309">'+(rtIp?'IP assignada':'Sense IP')+'</text>' +
+      '<rect x="16" y="122" width="96" height="50" rx="8" fill="'+(rtPhase==='loc'?'#ecfdf5':'#fff')+'" stroke="'+(rtPhase==='loc'?'#059669':'#cbd5e1')+'" stroke-width="1.8"/><text x="64" y="145" text-anchor="middle" font-size="11.5" font-weight="700">PC2</text><text x="64" y="161" text-anchor="middle" font-size="9" fill="#b45309">'+(rtIp?'IP assignada':'Sense IP')+'</text>' +
+      '<rect x="178" y="82" width="96" height="54" rx="8" fill="#1e293b"/><text x="226" y="113" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Switch</text>' +
+      '<rect x="322" y="72" width="90" height="72" rx="8" fill="#0f172a" stroke="'+(rtIp||rtPhase==='wan'?'#d97706':'#0284c7')+'" stroke-width="2"/><text x="367" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">Router</text>' +
+      '<rect x="462" y="74" width="104" height="68" rx="8" fill="'+(rtPhase==='wan'?'#ecfdf5':'#fff')+'" stroke="'+(rtPhase==='wan'?'#059669':'#64748b')+'" stroke-width="2"/><text x="514" y="112" text-anchor="middle" font-size="11.5" font-weight="700">Internet</text></svg>';
+  }
+  document.querySelectorAll('#rt-dest-seg button').forEach(b => b.onclick = () => { clearTimeout(rtT); rtDest=b.dataset.rt; rtPhase='idle'; document.querySelectorAll('#rt-dest-seg button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderRt(); });
+  document.getElementById('rt-send').onclick = () => {
+    clearTimeout(rtT); rtPhase='lan'; renderRt();
+    if (rtDest==='local') {
+      document.getElementById('rt-msg').textContent = 'Cap a la mateixa xarxa local: ho resol el switch.';
+      rtT=setTimeout(()=>{ rtPhase='loc'; renderRt(); }, 750);
+    } else {
+      document.getElementById('rt-msg').textContent = 'Cap a Internet: el router dirigeix el paquet fora de la LAN!';
+      rtT=setTimeout(()=>{ rtPhase='wan'; renderRt(); }, 750);
+    }
+  };
+  document.getElementById('rt-ip').onclick = () => { rtIp=true; renderRt(); document.getElementById('rt-msg').textContent='El router ha assignat adreces IP als equips de la xarxa local.'; };
+  document.getElementById('rt-reset').onclick = () => { clearTimeout(rtT); rtPhase='idle'; rtIp=false; renderRt(); document.getElementById('rt-msg').textContent='Reiniciat.'; };
+
+  /* 07. Access Point */
+  let apDir='to-lan', apPoe=true, apPhase='idle', apT=null;
+  function renderAp(){
+    const w = (apDir==='to-lan' && apPhase!=='idle') || (apDir==='to-wifi' && apPhase==='hop2');
+    const c = (apDir==='to-lan' && apPhase==='hop2') || (apDir==='to-wifi' && apPhase!=='idle');
+    document.getElementById('ap-stage').innerHTML =
+      '<svg viewBox="0 0 580 190">' +
+      '<line x1="146" y1="95" x2="236" y2="95" stroke="'+(w?'#0284c7':'#94a3b8')+'" stroke-width="'+(w?3.5:2)+'" stroke-dasharray="6 6" '+(w?'class="flow"':'')+'/>' +
+      '<line x1="358" y1="95" x2="438" y2="95" stroke="'+(c?'#059669':'#94a3b8')+'" stroke-width="'+(c?3.5:2.5)+'" '+(c?'stroke-dasharray="10 6" class="flow"':'')+'/>' +
+      (apPoe?'<line x1="358" y1="103" x2="438" y2="103" stroke="#d97706" stroke-width="2" stroke-dasharray="6 6" class="flow"/>':'') +
+      '<rect x="26" y="64" width="120" height="62" rx="8" fill="'+(apDir==='to-wifi'&&apPhase==='hop2'?'#ecfdf5':'#fff')+'" stroke="#0284c7" stroke-width="2"/><text x="86" y="99" text-anchor="middle" font-size="12" font-weight="700">Equip WiFi</text>' +
+      '<rect x="236" y="56" width="122" height="78" rx="10" fill="#0f172a" stroke="'+(apPoe?'#d97706':'#0284c7')+'" stroke-width="2"/><text x="297" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Punt d’accés</text><text x="297" y="114" text-anchor="middle" font-size="9.5" fill="#cbd5e1">(Access Point)</text>' +
+      '<rect x="438" y="56" width="122" height="78" rx="10" fill="'+(apDir==='to-lan'&&apPhase==='hop2'?'#ecfdf5':'#fff')+'" stroke="#334155" stroke-width="2"/><text x="499" y="99" text-anchor="middle" font-size="11.5" font-weight="700">Switch / Router</text></svg>';
+    document.getElementById('ap-poe').textContent = 'PoE: ' + (apPoe ? 'Actiu' : 'Inactiu');
+  }
+  document.querySelectorAll('#ap-dir-seg button').forEach(b => b.onclick = () => { clearTimeout(apT); apDir=b.dataset.dir; apPhase='idle'; document.querySelectorAll('#ap-dir-seg button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderAp(); });
+  document.getElementById('ap-send').onclick = () => {
+    clearTimeout(apT); apPhase='hop1'; renderAp();
+    document.getElementById('ap-msg').textContent = apDir==='to-lan' ? 'Enviant per WiFi cap al punt d’accés...' : 'Enviant per cable cap al punt d’accés...';
+    apT=setTimeout(()=>{ apPhase='hop2'; renderAp(); document.getElementById('ap-msg').textContent = apDir==='to-lan' ? 'El punt d’accés ha reenviat les dades al switch/router!' : 'El punt d’accés ha transmès les dades per WiFi al dispositiu!'; }, 750);
+  };
+  document.getElementById('ap-poe').onclick = () => { apPoe=!apPoe; renderAp(); };
+
+  /* 08. Qüestionari */
+  function renderQuiz(){
+    const answered = Object.keys(answers).length;
+    const correct = QUIZ.reduce((a,q) => a + (answers[q.id] === q.correctIndex ? 1 : 0), 0);
+    document.getElementById('quiz-tally').textContent = 'Respostes: ' + answered + '/12 · Encerts: ' + correct;
+    document.getElementById('header-progress').textContent = 'CFGM SMX · 1r curs · Qüestionari: ' + answered + '/12';
+    const box = document.getElementById('quiz-score-box');
+    if (answered === QUIZ.length) {
+      box.style.display = 'flex';
+      box.innerHTML = '<div><div style="font-size:13px;color:#cbd5e1">Puntuació total</div><div class="tabular" style="font-size:32px;font-weight:800">' + correct + ' / 12</div></div>' +
+        '<button class="btn btn-sec" id="quiz-reset-2">Reiniciar el qüestionari</button>';
+      document.getElementById('quiz-reset-2').onclick = resetQuiz;
+    } else {
+      box.style.display = 'none';
+    }
+    document.getElementById('quiz-container').innerHTML = QUIZ.map(q => {
+      const pick = answers[q.id];
+      const done = pick !== undefined;
+      const ok = done && pick === q.correctIndex;
+      const opts = q.options.map((o, idx) => {
+        let cls = 'quiz-opt';
+        if (done) {
+          if (idx === q.correctIndex) cls += ' correct';
+          else if (idx === pick) cls += ' wrong';
+        }
+        return '<button class="' + cls + '" ' + (done?'disabled':'') + ' data-q="' + q.id + '" data-i="' + idx + '"><span class="mono" style="font-weight:700">' + String.fromCharCode(65+idx) + '</span><span>' + o + '</span></button>';
+      }).join('');
+      return '<div class="card"><div style="font-size:12px;color:#64748b;margin-bottom:4px">Pregunta ' + q.id + '/12 · ' + q.topic + ' · ' + q.pdfRef +
+        (done ? ' · <strong style="color:' + (ok?'#047857':'#b91c1c') + '">' + (ok?'Correcta':'Incorrecta') + '</strong>' : '') + '</div>' +
+        '<h3 style="margin-bottom:10px">' + q.question + '</h3>' +
+        '<div class="grid-2">' + opts + '</div>' +
+        (done ? '<div class="box-note ' + (ok?'box-ok':'box-warn') + '" style="margin-top:12px"><strong>Explicació del PDF (' + q.pdfRef + '):</strong> ' + q.explanation + '</div>' : '') +
+        '</div>';
+    }).join('');
+    document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+      answers[Number(b.dataset.q)] = Number(b.dataset.i);
+      renderQuiz();
+    });
+  }
+  function resetQuiz(){
+    Object.keys(answers).forEach(k => delete answers[k]);
+    renderQuiz();
+  }
+  document.getElementById('quiz-reset').onclick = resetQuiz;
+
+  renderNav();
+  renderDuplex();
+  renderEth();
+  renderFrame();
+  renderPad();
+  renderPoe();
+  renderTwist();
+  renderCable();
+  renderFiber();
+  renderSw();
+  renderRt();
+  renderAp();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
