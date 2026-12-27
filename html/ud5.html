@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UD5. Instal·lació física de la xarxa — Cablatge estructurat</title>
+<style>
+  :root {
+    --bg: #f7f9fc;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --body: #334155;
+    --muted: #475569;
+    --accent: #0369a1;
+    --accent-dark: #075985;
+    --accent-soft: #e0f2fe;
+    --ok: #047857;
+    --ok-soft: #ecfdf5;
+    --ok-border: #a7f3d0;
+    --err: #be123c;
+    --err-soft: #fff1f2;
+    --err-border: #fecdd3;
+    --header-bg: rgba(255,255,255,0.96);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Avenir Next", system-ui, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #0f172a;
+    --surface-2: #1e293b;
+    --border: #1e293b;
+    --text: #f1f5f9;
+    --body: #cbd5e1;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --accent-soft: rgba(56,189,248,0.16);
+    --ok: #34d399;
+    --ok-soft: rgba(16,185,129,0.14);
+    --ok-border: #047857;
+    --err: #fb7185;
+    --err-soft: rgba(244,63,94,0.14);
+    --err-border: #be123c;
+    --header-bg: rgba(15,23,42,0.96);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.55; transition: background-color 180ms ease, color 180ms ease; }
+  header { position: sticky; top: 0; z-index: 20; background: var(--header-bg); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
+  .header-inner { max-width: 1120px; margin: 0 auto; padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 1rem; color: var(--text); white-space: nowrap; }
+  nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+  nav button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.875rem; font-weight: 500; padding: 0.4rem 0.75rem; border-radius: 0.5rem; cursor: pointer; white-space: nowrap; }
+  nav button:hover { color: var(--text); background: var(--surface-2); }
+  nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  main { max-width: 1120px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .kicker { font-size: 0.75rem; font-weight: 600; color: var(--accent); margin: 0; }
+  h1 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1.15; margin: 0.4rem 0 0.75rem; text-wrap: balance; color: var(--text); }
+  h2 { font-size: 1.5rem; line-height: 1.25; margin: 2rem 0 0.75rem; color: var(--text); }
+  h3 { font-size: 1.1rem; margin: 0 0 0.5rem; color: var(--text); }
+  p { margin: 0.5rem 0; color: var(--body); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.25rem; }
+  .grid { display: grid; gap: 1rem; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .kpi { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.9rem; border-radius: 0.5rem; font: inherit; font-size: 0.85rem; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--surface-2); }
+  .btn-primary { background: #0369a1; border-color: #0369a1; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #075985; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  th, td { text-align: left; padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--body); }
+  th { background: var(--surface-2); font-size: 0.78rem; color: var(--muted); }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .svg-wrap { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.75rem; overflow-x: auto; margin-top: 0.75rem; }
+  .status { margin-top: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.5rem; font-size: 0.875rem; border: 1px solid var(--border); background: var(--surface-2); color: var(--body); }
+  .status.ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+  .status.err { background: var(--err-soft); border-color: var(--err-border); color: var(--err); }
+  .pins { display: grid; grid-template-columns: repeat(8, minmax(40px, 1fr)); gap: 0.4rem; margin-top: 0.75rem; }
+  .pin-cell { border: 1px solid var(--border); border-radius: 0.45rem; background: var(--surface); color: var(--text); padding: 0.35rem; text-align: center; font-size: 0.72rem; cursor: pointer; }
+  .pin-cell.selected { outline: 2px solid var(--accent); background: var(--accent-soft); }
+  .wire-swatch { height: 42px; width: 100%; border-radius: 3px; border: 1px solid #94a3b8; margin: 0.3rem 0; }
+  .quiz-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(36px, 1fr)); gap: 0.35rem; margin: 1rem 0; }
+  .quiz-nav button { height: 36px; border: 1px solid var(--border); border-radius: 0.4rem; background: var(--surface); color: var(--text); font-family: var(--mono); font-weight: 600; cursor: pointer; }
+  .quiz-nav button.active { background: #0369a1; color: #fff; border-color: #0369a1; }
+  .quiz-nav button.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+  .quiz-nav button.err { background: var(--err-soft); color: var(--err); border-color: var(--err-border); }
+  .opt-btn { width: 100%; text-align: left; padding: 0.85rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); margin-bottom: 0.5rem; cursor: pointer; font: inherit; font-size: 0.92rem; display: flex; gap: 0.75rem; align-items: flex-start; }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .opt-btn.right { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); font-weight: 600; }
+  .opt-btn.wrong { background: var(--err-soft); border-color: var(--err-border); color: var(--err); }
+  .slider-box label { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--text); }
+  .slider-box input[type="range"] { width: 100%; accent-color: #0284c7; }
+  footer { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1rem 2.5rem; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <span class="brand">UD5 · Cablatge estructurat</span>
+    <nav id="main-nav" aria-label="Seccions del tema">
+      <button type="button" data-tab="inici" class="active">Inici i Normes</button>
+      <button type="button" data-tab="categories">Categories i Fibra</button>
+      <button type="button" data-tab="subsistemes">Subsistemes i Racks</button>
+      <button type="button" data-tab="distribucio">Distribució i Connectors</button>
+      <button type="button" data-tab="quiz">Qüestionari (12)</button>
+    </nav>
+    <button type="button" class="btn" id="theme-toggle" aria-label="Canviar a mode fosc">Mode fosc</button>
+  </div>
+</header>
+<main>
+  <section id="tab-inici" class="section active">
+    <p class="kicker">CFGM SMX · 1r curs · Mòdul de Xarxes Locals · RA3</p>
+    <h1>Instal·lació física de la xarxa: cablatge estructurat</h1>
+    <p>RA3. Interconnecta equips en xarxes locals cablejades descrivint estàndards de cablejat i aplicant tècniques de muntatge de connectors.</p>
+    <p>El <strong>cablatge estructurat</strong> és el mètode sistemàtic emprat per realitzar la instal·lació de la infraestructura de xarxa en una oficina, edifici, etc.</p>
+    <div style="margin: 1.25rem 0; display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" data-jump="categories">Explorar categories</button>
+      <button type="button" class="btn" data-jump="quiz">Anar al qüestionari (12)</button>
+    </div>
+    <div class="grid g3">
+      <div class="card"><div class="kpi">3 normes</div><p>ISO/IEC 11801 · EN 50173 · ANSI/TIA-568</p></div>
+      <div class="card"><div class="kpi">90 m / 100 m</div><p>Enllaç permanent i canal horitzontal màxims</p></div>
+      <div class="card"><div class="kpi">T568B</div><p>Patillatge estàndard RJ-45 de 8 fils</p></div>
+    </div>
+    <h2>Objectius del cablatge estructurat</h2>
+    <div class="grid g2" id="objectives-grid"></div>
+    <h2>Normativa aplicable</h2>
+    <div class="grid g3" id="standards-grid"></div>
+    <div class="card" style="margin-top:1rem;">
+      <h3>Aspectes que especifiquen les normes</h3>
+      <ul id="aspects-list" style="margin:0.5rem 0 0; padding-left:1.25rem; color:var(--body);"></ul>
+    </div>
+  </section>
+
+  <section id="tab-categories" class="section">
+    <p class="kicker">Apartat 2 · Coure i fibra òptica</p>
+    <h1>Categories i classes de cablejat</h1>
+    <div class="grid g2" style="margin:1rem 0;">
+      <div class="card">
+        <p class="kicker">Normes americanes EIA/TI</p>
+        <h3>Categoria</h3>
+        <p>Fa referència a les prestacions de <strong>cada component</strong>. Més habitual per seleccionar els components.</p>
+      </div>
+      <div class="card">
+        <p class="kicker">Normativa europea</p>
+        <h3>Classe</h3>
+        <p>Mesura les prestacions de la <strong>instal·lació ja muntada</strong>. Equivalències: <strong>Classe E</strong> = Cat 6 · <strong>Classe EA</strong> = Cat 6A.</p>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <h3>Categories més habituals en l'actualitat</h3>
+      <table>
+        <thead><tr><th>Categoria</th><th>Amplada de banda</th><th>Velocitat màxima</th><th>Aplicació típica</th></tr></thead>
+        <tbody id="cat-tbody"></tbody>
+      </table>
+    </div>
+    <h2>Tipus de fibra òptica</h2>
+    <div class="grid g3" id="fiber-grid"></div>
+  </section>
+
+  <section id="tab-subsistemes" class="section">
+    <p class="kicker">Apartat 3 · Arquitectura i repartidors</p>
+    <h1>Subsistemes, cablejat i repartidors</h1>
+    <div class="card">
+      <h3>Jerarquia dels subsistemes (SC · SE · SH)</h3>
+      <p>Clica un node per consultar-ne la definició segons els apunts.</p>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 280" width="100%" role="img" aria-label="Jerarquia SC, SE i SH">
+          <rect x="8" y="10" width="624" height="72" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+          <rect x="8" y="92" width="624" height="78" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+          <rect x="8" y="180" width="624" height="90" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+          <text x="20" y="38" font-size="12" font-weight="600" fill="#0f172a">Més d'un edifici: SC</text>
+          <text x="20" y="128" font-size="12" font-weight="600" fill="#0f172a">Nivell edifici: SE</text>
+          <text x="20" y="220" font-size="12" font-weight="600" fill="#0f172a">Nivell planta: SH</text>
+          <g stroke="#334155" stroke-width="2">
+            <line x1="390" y1="46" x2="290" y2="122"/><line x1="390" y1="46" x2="490" y2="122"/>
+            <line x1="290" y1="122" x2="235" y2="205"/><line x1="290" y1="122" x2="345" y2="205"/>
+            <line x1="490" y1="122" x2="445" y2="205"/><line x1="490" y1="122" x2="545" y2="205"/>
+            <line x1="235" y1="205" x2="195" y2="250"/><line x1="235" y1="205" x2="245" y2="250"/><line x1="235" y1="205" x2="295" y2="250"/>
+          </g>
+          <g style="cursor:pointer" data-node="RC"><circle cx="390" cy="46" r="20" fill="#0369a1"/><text x="390" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">RC</text></g>
+          <g style="cursor:pointer" data-node="RE"><circle cx="290" cy="122" r="19" fill="#0f766e"/><text x="290" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">RE</text></g>
+          <g style="cursor:pointer" data-node="RE"><circle cx="490" cy="122" r="19" fill="#0f766e"/><text x="490" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">RE</text></g>
+          <g style="cursor:pointer" data-node="RP"><circle cx="235" cy="205" r="18" fill="#1d4ed8"/><text x="235" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">RP</text></g>
+          <g style="cursor:pointer" data-node="RP"><circle cx="345" cy="205" r="18" fill="#1d4ed8"/><text x="345" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">RP</text></g>
+          <g style="cursor:pointer" data-node="RP"><circle cx="445" cy="205" r="18" fill="#1d4ed8"/><text x="445" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">RP</text></g>
+          <g style="cursor:pointer" data-node="RP"><circle cx="545" cy="205" r="18" fill="#1d4ed8"/><text x="545" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">RP</text></g>
+          <g style="cursor:pointer" data-node="PT"><circle cx="195" cy="250" r="14" fill="#334155"/><text x="195" y="254" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">PT</text></g>
+          <g style="cursor:pointer" data-node="PT"><circle cx="245" cy="250" r="14" fill="#334155"/><text x="245" y="254" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">PT</text></g>
+          <g style="cursor:pointer" data-node="PT"><circle cx="295" cy="250" r="14" fill="#334155"/><text x="295" y="254" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">PT</text></g>
+        </svg>
+      </div>
+      <div id="subsystem-detail" class="status"></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:1rem;">
+      <div class="card">
+        <h3>Cablejat horitzontal</h3>
+        <p>Enllaç exclusiu per cada presa de treball. UTP o FTP, mínim 4 parells, mínim Cat 6 (recomanat Cat 6A). Enllaç màx. <strong>90 m</strong> i canal total màx. <strong>100 m</strong>.</p>
+      </div>
+      <div class="card">
+        <h3>Cablejat vertical o troncal</h3>
+        <p>Uneix RP amb RE. Fibra òptica (OM3 o OM4) per a dades i cable cat. 3 per a telefonia convencional (o només fibra amb VoIP). Enllaços compartits: típicament <strong>1 enllaç de fibra per cada 24 preses</strong>.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h3>Comprovador de longituds del cablejat horitzontal</h3>
+      <div class="grid g4" style="margin-top:0.75rem;">
+        <div class="slider-box"><label>Àrea de treball <span class="mono" id="val-wa">3 m</span></label><input id="rng-wa" type="range" min="0.5" max="5" step="0.5" value="3"/></div>
+        <div class="slider-box"><label>Enllaç permanent <span class="mono" id="val-pl">90 m</span></label><input id="rng-pl" type="range" min="10" max="110" step="1" value="90"/></div>
+        <div class="slider-box"><label>Cable connexions <span class="mono" id="val-pc">3 m</span></label><input id="rng-pc" type="range" min="0.5" max="7" step="0.5" value="3"/></div>
+        <div class="slider-box"><label>Cable equip (RP) <span class="mono" id="val-eq">4 m</span></label><input id="rng-eq" type="range" min="0.5" max="7" step="0.5" value="4"/></div>
+      </div>
+      <p id="len-summary" class="mono" style="margin-top:0.75rem; font-size:0.875rem; font-weight:600; color:var(--text);">Enllaç: 90 m · Canal total: 100 m</p>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h3>Calculadora d'unitats de rack (U) i reserva del 30%</h3>
+      <p>Amplades estàndard de 19" o 10". Mínim 2U d'endolls. Total = arrodoniment cap amunt de (ocupat / 0,7).</p>
+      <div class="grid g3" style="margin-top:0.75rem;">
+        <div class="slider-box"><label>Unitats ocupades (U) <span class="mono" id="val-rack-u">11U</span></label><input id="rng-rack-u" type="range" min="2" max="36" step="1" value="11"/></div>
+        <div><div class="kicker">Reserva del 30%</div><div class="kpi" id="rack-res">+5U</div></div>
+        <div><div class="kicker">Alçada total recomanada</div><div class="kpi" id="rack-tot">16U</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-distribucio" class="section">
+    <p class="kicker">Apartat 4 · Canalitzacions, connectors i certificació</p>
+    <h1>Distribució, etiquetatge, connectors i certificació</h1>
+    <div class="grid g3" id="conduits-grid"></div>
+    <div class="grid g2" style="margin-top:1rem;">
+      <div class="card">
+        <h3>Bones pràctiques i interferències electromagnètiques</h3>
+        <p>Recorregut curt evitant corbes i girs bruscos. Allunyar de motors, fluorescents i transformadors. Separar dades i electricitat <strong>almenys fins als darrers 15 m</strong> abans de la presa.</p>
+      </div>
+      <div class="card">
+        <h3>Etiquetatge</h3>
+        <p>Indicar origen, destí i funció (dades, veu...). Etiquetes habituals: <strong class="mono">H--</strong> (cable horitzontal) i <strong class="mono">V--</strong> (cable vertical).</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem;">
+      <h3>Patillatge RJ-45 (Estàndard T568B) i tirantets</h3>
+      <p>Tirantets de coure (0,5 m a 3 m): directes (T568B als dos extrems) o creuats (innecessaris actualment pels ports amb <strong>auto MDI-X</strong>). Fibra òptica: multimode o monomode amb connectors <strong>LC, SC o ST</strong>.</p>
+      <div class="pins" id="t568b-pins"></div>
+      <div id="pin-detail" class="status"></div>
+    </div>
+    <div class="grid g2" style="margin-top:1rem;">
+      <div class="card">
+        <p class="kicker">Certificació de coure</p>
+        <h3 class="mono">Fluke DSX-5000</h3>
+        <p>Permet certificar enllaços de categoria 6A i 8 mesurant paràmetres com la pèrdua d'inserció, la diafonia i la resistència.</p>
+      </div>
+      <div class="card">
+        <p class="kicker">Certificació de fibra</p>
+        <h3 class="mono">Fluke OptiFiber Pro</h3>
+        <p>Permet certificar enllaços de fibra òptica multimode i monomode.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-quiz" class="section">
+    <p class="kicker">Autoavaluació · 12 preguntes · Sense cookies ni localStorage</p>
+    <h1>Qüestionari final de la UD5</h1>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+      <p id="quiz-progress" class="mono" style="font-weight:700;">Progrés: 0/12</p>
+      <button type="button" class="btn" id="quiz-reset">Reiniciar el qüestionari</button>
+    </div>
+    <div class="quiz-nav" id="quiz-nav"></div>
+    <div class="card" id="quiz-card"></div>
+    <div class="card" id="quiz-summary" style="display:none; margin-top:1rem; border-color:var(--accent);"></div>
+  </section>
+</main>
+<footer>
+  <span>UD5. Instal·lació física de la xarxa · CFGM SMX (1r curs, Xarxes Locals)</span>
+  <span>100% autònom · Sense API externa, sense cookies ni localStorage</span>
+</footer>
+<script>
+(function(){
+  const DATA = {"objectives":[{"num":"01","text":"Establir criteris per a la instal·lació."},{"num":"02","text":"Proporcionar independència front les tecnologies dels sistemes que es connecten, fabricants i components."},{"num":"03","text":"Permetre ampliacions i modificacions futures del sistema."},{"num":"04","text":"Facilitar la localització de les avaries."}],"standards":[{"code":"ISO/IEC 11801","scope":"Internacional","description":"Normativa internacional que defineix els requisits de rendiment per a sistemes de cablejat genèrics."},{"code":"EN 50173","scope":"Europea","description":"Normativa europea que defineix els requisits de rendiment per a sistemes de cablejat genèrics."},{"code":"ANSI/TIA-568","scope":"Nord-americana","description":"Normativa nord-americana que defineix els requisits de rendiment per a sistemes de cablejat genèrics."}],"aspects":["La topologia de la xarxa.","Requisits de components.","Els tipus de cablejat permesos.","Limitacions de distàncies de cablejat.","Configuració de les preses/connectors.","Proves de funcionament (certificació)."],"categories":[{"id":"cat5e","name":"Categoria 5e (Cat 5e)","shortName":"Cat 5e","bandwidth":"100 MHz","bandwidthMhz":100,"maxSpeed":"1 Gbps (1000BASE-T)","application":"Obsoleta","group":"obsoleta"},{"id":"cat6","name":"Categoria 6 (Cat 6)","shortName":"Cat 6","bandwidth":"250 MHz","bandwidthMhz":250,"maxSpeed":"1 Gbps (fins a 100 m) / 10 Gbps (fins a 55 m)","application":"Xarxes domèstiques i petites oficines.","europeanClass":"Classe E","group":"habitual"},{"id":"cat6a","name":"Categoria 6A (Cat 6A)","shortName":"Cat 6A","bandwidth":"500 MHz","bandwidthMhz":500,"maxSpeed":"10 Gbps (10GBASE-T)","application":"Estàndard professional per a noves instal·lacions.","europeanClass":"Classe EA","group":"habitual"},{"id":"cat7","name":"Categoria 7 (Cat 7)","shortName":"Cat 7","bandwidth":"600 MHz","bandwidthMhz":600,"maxSpeed":"10 Gbps","application":"Instal·lacions amb alt blindatge (S/FTP), molt poc habitual.","group":"especialitzat"},{"id":"cat7a","name":"Categoria 7A (Cat 7A)","shortName":"Cat 7A","bandwidth":"1000 MHz","bandwidthMhz":1000,"maxSpeed":"10 Gbps","application":"Ús en entorns especialitzats amb requeriments de 1 GHz molt poc habitual (no USA).","group":"especialitzat"},{"id":"cat8","name":"Categoria 8 (Cat 8)","shortName":"Cat 8","bandwidth":"2000 MHz","bandwidthMhz":2000,"maxSpeed":"40 Gbps (40GBASE-T)","application":"Exclusiu per a centres de dades i connexions d'alta velocitat de curta distància (fins a 30m).","group":"especialitzat"}],"fibers":[{"code":"OM3","mode":"Fibra multimode","core":"50 μm","speed":"Fins a 10 Gbps","distance":"300 m","notes":"Habitual també al cablejat vertical o troncal per a dades."},{"code":"OM4 i OM5","mode":"Fibra multimode","core":"50 μm","speed":"Fins a 100 Gbps","distance":"150 m","notes":"Es reserven per a aplicacions de data center (OM4 també citada al troncal)."},{"code":"OS2","mode":"Fibra monomode","core":"9 μm","speed":"Fins a 100 Gbps","distance":"10 km","notes":"Llarga distància en enllaços monomode."}],"subsystems":{"SC":{"id":"SC","title":"Subsistema de cablejat troncal de campus (SC)","level":"Més d'un edifici","summary":"Format pels elements necessaris per enllaçar els distribuïdors de cada edifici (RE) amb el distribuïdor principal o de Campus (RC)."},"SE":{"id":"SE","title":"Subsistema de cablejat troncal d'edifici (SE)","level":"Nivell edifici","summary":"Uneix els repartidors de planta (RP) amb el repartidor d'edifici (RE). Forma part del subsistema vertical i no és exclusiu: típicament es comparteix un enllaç de fibra per cada 24 preses de treball."},"SH":{"id":"SH","title":"Subsistema de cablejat horitzontal (SH)","level":"Nivell planta","summary":"Format per tots els elements que permeten la connexió dels llocs de treball (PT) al distribuïdor de planta (RP). Enllaç exclusiu de màxim 90 m (canal total de 100 m)."},"RC":{"id":"RC","title":"Repartidor de campus (RC)","level":"Més d'un edifici","summary":"Distribuïdor principal d'una xarxa amb més d'un edifici, des d'on parteixen els enllaços troncals de campus cap als repartidors d'edifici (RE)."},"RE":{"id":"RE","title":"Repartidor d'edifici (RE)","level":"Nivell edifici","summary":"Repartidor de centre d'edifici que enllaça els repartidors de planta (RP) amb el cablejat troncal. En instal·lacions petites, un únic repartidor pot fer la funció de RP i RE alhora."},"RP":{"id":"RP","title":"Repartidor de planta (RP)","level":"Nivell planta","summary":"Armari o rack amb panells de connexió i elements actius (routers, switchs...) d'on parteix un cable exclusiu per a cada presa de treball (PT) de la planta."},"PT":{"id":"PT","title":"Punts de treball (PT)","level":"Usuari final","summary":"Punts on es connecten els equips de l'usuari final. Normalment són preses de xarxa RJ-45, que tant poden servir per a connexió de dades com de veu."}},"conduits":[{"name":"Safates de cablejat","material":"Metàl·liques o de plàstic","location":"Pel sostre, per sota el terre tècnic o per les parets","bestFor":"Solució habitual quan el volum de cables és gran.","tradeoff":"Permet una bona organització dels cables i facilita l'accés."},{"name":"Canaletes","material":"Conductes de plàstic","location":"A les parets o mobiliari","bestFor":"Bona solució per distribuir el cablejat fins als llocs de treball.","tradeoff":"Faciliten la distribució superficial ordenada fins a les preses."},{"name":"Tubs","material":"Tub corrugat de plàstic (flexible) o tubs rígids (conduccions verticals amb molt cablejat)","location":"Instal·lació encastada o conduccions verticals","bestFor":"Solució típica per a entorns domèstics o petits despatxos amb volum de cablejat reduït.","tradeoff":"Es perd força flexibilitat, perquè els canvis són més complexos."}],"t568b":[{"pin":1,"label":"Blanc/Ataronjat","shortLabel":"B/T","pairNumber":2,"primaryColor":"#F97316","stripeColor":"#FFFFFF"},{"pin":2,"label":"Ataronjat","shortLabel":"T","pairNumber":2,"primaryColor":"#F97316"},{"pin":3,"label":"Blanc/Verd","shortLabel":"B/V","pairNumber":3,"primaryColor":"#16A34A","stripeColor":"#FFFFFF"},{"pin":4,"label":"Blau","shortLabel":"Bl","pairNumber":1,"primaryColor":"#2563EB"},{"pin":5,"label":"Blanc/Blau","shortLabel":"B/Bl","pairNumber":1,"primaryColor":"#2563EB","stripeColor":"#FFFFFF"},{"pin":6,"label":"Verd","shortLabel":"V","pairNumber":3,"primaryColor":"#16A34A"},{"pin":7,"label":"Blanc/Marró","shortLabel":"B/M","pairNumber":4,"primaryColor":"#78350F","stripeColor":"#FFFFFF"},{"pin":8,"label":"Marró","shortLabel":"M","pairNumber":4,"primaryColor":"#78350F"}],"quiz":[{"id":1,"topic":"Objectius del cablatge estructurat","question":"Quin dels següents NO és un dels objectius del cablatge estructurat recollits als apunts?","options":["Establir criteris per a la instal·lació.","Vincular la xarxa a un únic fabricant de dispositius.","Permetre ampliacions i modificacions futures del sistema.","Facilitar la localització de les avaries."],"correctIndex":1,"explanation":"Segons els apunts (pàg. 1), un dels objectius del cablatge estructurat és precisament proporcionar independència front les tecnologies dels sistemes que es connecten, fabricants i components."},{"id":2,"topic":"Normativa aplicable","question":"Quina normativa de cablatge estructurat és la normativa europea que defineix els requisits de rendiment per a sistemes de cablejat genèrics?","options":["ANSI/TIA-568","ISO/IEC 11801","EN 50173","T568B"],"correctIndex":2,"explanation":"Als apunts (pàg. 1) s’especifica que EN 50173 és la normativa europea, ISO/IEC 11801 és la internacional i ANSI/TIA-568 és la nord-americana."},{"id":3,"topic":"Categories i classes","question":"Quina és la diferència principal entre el concepte de «categoria» i el de «classe»?","options":["La categoria només s’aplica a fibra òptica i la classe només a cablejat de coure.","La categoria fa referència a les prestacions de cada component i la classe mesura les prestacions de la instal·lació ja muntada.","La categoria mesura la longitud màxima i la classe mesura la velocitat en Gbps.","La classe es fa servir en normes americanes i la categoria exclusivament en normes europees."],"correctIndex":1,"explanation":"Tal com destaca el document (pàg. 2), la categoria fa referència a les prestacions de cada component, mentre que la classe mesura les prestacions de la instal·lació ja muntada."},{"id":4,"topic":"Categories de coure","question":"Quina categoria es descriu als apunts com l’estàndard professional per a noves instal·lacions, amb 500 MHz d’amplada de banda i 10 Gbps (10GBASE-T)?","options":["Categoria 5e (Cat 5e)","Categoria 6 (Cat 6)","Categoria 6A (Cat 6A)","Categoria 8 (Cat 8)"],"correctIndex":2,"explanation":"A la taula de categories (pàg. 2), la Cat 6A té 500 MHz d’amplada de banda, 10 Gbps (10GBASE-T) i s’indica com l’estàndard professional per a noves instal·lacions (equivalent a la Classe EA europea)."},{"id":5,"topic":"Fibra òptica","question":"Quina descripció correspon correctament a la fibra òptica OS2 segons els apunts?","options":["Fibra multimode amb nucli de 50 μm, fins a 10 Gbps a 300 m.","Fibra multimode amb nucli de 50 μm, fins a 100 Gbps a 150 m.","Fibra monomode amb nucli de 9 μm, fins a 100 Gbps a 10 km.","Fibra monomode amb nucli de 50 μm, fins a 40 Gbps a 30 m."],"correctIndex":2,"explanation":"Els apunts (pàg. 2) defineixen la fibra OS2 com a fibra monomode amb nucli de 9 μm que permet velocitats de fins a 100 Gbps a 10 km."},{"id":6,"topic":"Subsistemes de cablatge","question":"Quin subsistema permet la connexió dels llocs de treball (PT) al repartidor de planta (RP)?","options":["Subsistema de cablejat troncal de campus (SC).","Subsistema de cablejat troncal d’edifici (SE).","Subsistema de cablejat horitzontal (SH).","Subsistema de distribució exterior."],"correctIndex":2,"explanation":"Segons l’esquema i la definició de la pàgina 3, el subsistema de cablejat horitzontal (SH) està format per tots els elements que connecten els llocs de treball (PT) al distribuïdor de planta (RP)."},{"id":7,"topic":"Cablejat horitzontal","question":"En el cablejat horitzontal, quina és la longitud màxima de l’enllaç (de la presa al panell del repartidor) i quina és la del canal total?","options":["55 m d’enllaç i 90 m de canal.","90 m d’enllaç i 100 m de canal.","100 m d’enllaç i 150 m de canal.","30 m d’enllaç i 55 m de canal."],"correctIndex":1,"explanation":"Segons els apunts (pàg. 3), la longitud màxima de l’enllaç és de 90 m i la longitud màxima total del canal, incloent-hi els tirantets (patchcords), és de 100 m."},{"id":8,"topic":"Cablejat vertical o troncal","question":"Quina característica diferencia el cablejat vertical o troncal respecte del cablejat horitzontal?","options":["Els seus enllaços no són exclusius i es comparteixen entre diversos punts de treball, típicament un enllaç de fibra per cada 24 preses.","Cada presa de treball té un cable de fibra exclusiu fins al repartidor d’edifici (RE).","Només es pot fer servir cable UTP de Categoria 6A.","No es pot utilitzar per a telefonia IP (VoIP)."],"correctIndex":0,"explanation":"A la pàgina 4 s’indica que, a diferència del cablejat horitzontal, al cablejat vertical els enllaços no són exclusius, sinó que es comparteixen entre diversos punts de treball, típicament un enllaç de fibra per cada 24 preses de treball."},{"id":9,"topic":"Repartidors","question":"A quina alçada equival 1U en un rack estàndard i quin percentatge d’espai de reserva cal deixar en dimensionar el repartidor?","options":["1,25 polzades (31,75 mm) i una reserva del 15%.","1,75 polzades (44,45 mm) i una reserva del 30%.","2,50 polzades (63,50 mm) i una reserva del 50%.","19 polzades (482,60 mm) i una reserva del 20%."],"correctIndex":1,"explanation":"Els apunts (pàg. 4–5) estableixen que cada unitat de rack (1U) té una alçada d’1,75 polzades (44,45 mm) i que, un cop dimensionat el repartidor, es deixa una reserva del 30% per a futurs creixements."},{"id":10,"topic":"Distribució i etiquetatge","question":"Per evitar interferències electromagnètiques en una canalització, què indiquen els apunts sobre la separació entre el cablejat de dades i el cablejat elèctric?","options":["No cal separar-los si s’usen canaletes de plàstic.","S’han de separar almenys fins als darrers 15 m abans d’arribar a la presa de treball.","N’hi ha prou d’etiquetar-los amb el prefix H-- i V--.","S’han de separar només a l’interior del repartidor de planta."],"correctIndex":1,"explanation":"A la pàgina 7 s’explica que cal evitar fonts d’interferència (motors, fluorescents, transformadors...) i que, a les canalitzacions, cal separar el cablejat de dades del cablejat elèctric almenys fins als darrers 15 m abans d’arribar a la presa de treball."},{"id":11,"topic":"Tirantets i connectors RJ-45","question":"Segons l’estàndard T568B, quin és l’ordre dels pins 1, 2 i 3 d’un connector RJ-45 i quin mecanisme modern fa innecessaris els cables creuats?","options":["Blanc/Verd, Verd, Blanc/Ataronjat; i la tecnologia PoE.","Blanc/Ataronjat, Ataronjat, Blanc/Verd; i els ports amb auto MDI-X.","Blanc/Blau, Blau, Blanc/Marró; i les guies de cablejat.","Ataronjat, Blanc/Ataronjat, Verd; i el protocol VoIP."],"correctIndex":1,"explanation":"La taula del patillatge T568B (pàg. 8) indica Pin 1: Blanc/Ataronjat, Pin 2: Ataronjat, Pin 3: Blanc/Verd. A més, els equips moderns tenen ports amb auto MDI-X, de manera que ja no és necessari utilitzar cables creuats."},{"id":12,"topic":"Certificació de la instal·lació","question":"Quin equip esmentat als apunts permet certificar enllaços de categoria 6A i 8, i quins paràmetres comprova la certificació?","options":["Fluke OptiFiber Pro; comprova només la longitud del cable.","Fluke DSX-5000; comprova paràmetres com la pèrdua d’inserció, la diafonia i la resistència.","Una crimpadora RJ-45; comprova la velocitat del switch.","El panell de connexió; comprova la reserva del 30% del rack."],"correctIndex":1,"explanation":"Els apunts (pàg. 9–10) indiquen que la certificació mesura paràmetres com la pèrdua d’inserció, la diafonia i la resistència, i que el Fluke DSX-5000 permet certificar enllaços de categoria 6A i 8 (mentre que el Fluke OptiFiber Pro és per a fibra òptica)."}]};
+  let isDark = false;
+  const themeBtn = document.getElementById('theme-toggle');
+  themeBtn.addEventListener('click', () => {
+    isDark = !isDark;
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    themeBtn.textContent = isDark ? 'Mode clar' : 'Mode fosc';
+    themeBtn.setAttribute('aria-label', isDark ? 'Canviar a mode clar' : 'Canviar a mode fosc');
+  });
+
+  const tabs = document.querySelectorAll('#main-nav button');
+  function showTab(id){
+    tabs.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.jump)));
+
+  document.getElementById('objectives-grid').innerHTML = DATA.objectives.map(o =>
+    '<div class="card"><strong class="mono" style="color:var(--accent)">' + o.num + '.</strong> ' + o.text + '</div>'
+  ).join('');
+  document.getElementById('standards-grid').innerHTML = DATA.standards.map(s =>
+    '<div class="card"><p class="kicker">' + s.scope + '</p><h3 class="mono">' + s.code + '</h3><p>' + s.description + '</p></div>'
+  ).join('');
+  document.getElementById('aspects-list').innerHTML = DATA.aspects.map(a => '<li>' + a + '</li>').join('');
+  document.getElementById('cat-tbody').innerHTML = DATA.categories.map(c =>
+    '<tr><td><strong>' + c.name + '</strong>' + (c.europeanClass ? '<br><small style="color:#14b8a6">' + c.europeanClass + '</small>' : '') + '</td><td class="mono">' + c.bandwidth + '</td><td class="mono">' + c.maxSpeed + '</td><td>' + c.application + '</td></tr>'
+  ).join('');
+  document.getElementById('fiber-grid').innerHTML = DATA.fibers.map(f =>
+    '<div class="card"><p class="kicker">' + f.mode + '</p><h3 class="mono">' + f.code + '</h3><p>Nucli: <strong class="mono">' + f.core + '</strong><br>Velocitat: <strong class="mono">' + f.speed + '</strong><br>Distància: <strong class="mono">' + f.distance + '</strong></p></div>'
+  ).join('');
+  document.getElementById('conduits-grid').innerHTML = DATA.conduits.map(c =>
+    '<div class="card"><h3>' + c.name + '</h3><p><small>' + c.material + '</small></p><p>' + c.bestFor + '</p><p style="font-size:0.8rem">' + c.tradeoff + '</p></div>'
+  ).join('');
+
+  function showNode(id){
+    const info = DATA.subsystems[id];
+    document.getElementById('subsystem-detail').innerHTML = '<strong>' + info.title + '</strong> (' + info.level + ')<br>' + info.summary;
+  }
+  document.querySelectorAll('[data-node]').forEach(el => el.addEventListener('click', () => showNode(el.dataset.node)));
+  showNode('SH');
+
+  function updateLengths(){
+    const wa = Number(document.getElementById('rng-wa').value);
+    const pl = Number(document.getElementById('rng-pl').value);
+    const pc = Number(document.getElementById('rng-pc').value);
+    const eq = Number(document.getElementById('rng-eq').value);
+    document.getElementById('val-wa').textContent = wa + ' m';
+    document.getElementById('val-pl').textContent = pl + ' m';
+    document.getElementById('val-pc').textContent = pc + ' m';
+    document.getElementById('val-eq').textContent = eq + ' m';
+    const rackSum = pc + eq;
+    const ch = wa + pl + rackSum;
+    document.getElementById('len-summary').textContent =
+      'Enllaç: ' + pl + ' m / 90 m · Suma cables RP: ' + rackSum + ' m / 7 m · Canal total: ' + ch + ' m / 100 m';
+  }
+  ['rng-wa','rng-pl','rng-pc','rng-eq'].forEach(id => document.getElementById(id).addEventListener('input', updateLengths));
+  updateLengths();
+
+  function updateRack(){
+    const u = Number(document.getElementById('rng-rack-u').value);
+    const tot = Math.ceil(u / 0.7);
+    const res = tot - u;
+    document.getElementById('val-rack-u').textContent = u + 'U';
+    document.getElementById('rack-res').textContent = '+' + res + 'U';
+    document.getElementById('rack-tot').textContent = tot + 'U';
+  }
+  document.getElementById('rng-rack-u').addEventListener('input', updateRack);
+  updateRack();
+
+  function bgFor(p){
+    return p.stripeColor
+      ? 'repeating-linear-gradient(-45deg, #ffffff, #ffffff 5px, ' + p.primaryColor + ' 5px, ' + p.primaryColor + ' 10px)'
+      : p.primaryColor;
+  }
+  let selPin = 1;
+  function renderPins(){
+    document.getElementById('t568b-pins').innerHTML = DATA.t568b.map(p =>
+      '<button type="button" class="pin-cell ' + (selPin===p.pin?'selected':'') + '" data-pin="' + p.pin + '"><div class="mono"><strong>' + p.pin + '</strong></div><div class="wire-swatch" style="background:' + bgFor(p) + '"></div><div>' + p.shortLabel + '</div></button>'
+    ).join('');
+    const cur = DATA.t568b[selPin - 1];
+    document.getElementById('pin-detail').innerHTML = '<strong>Pin ' + cur.pin + ':</strong> ' + cur.label + ' (estàndard T568B).';
+    document.querySelectorAll('[data-pin]').forEach(b => b.addEventListener('click', () => { selPin = Number(b.dataset.pin); renderPins(); }));
+  }
+  renderPins();
+
+  let qIdx = 0;
+  let answers = {};
+  const letters = ['A','B','C','D'];
+  function renderQuiz(){
+    const total = DATA.quiz.length;
+    const answered = Object.keys(answers).length;
+    const score = DATA.quiz.reduce((s, q) => s + (answers[q.id] === q.correctIndex ? 1 : 0), 0);
+    document.getElementById('quiz-progress').textContent = 'Progrés: ' + answered + '/' + total;
+    document.getElementById('quiz-nav').innerHTML = DATA.quiz.map((q, i) => {
+      const a = answers[q.id];
+      const cls = i === qIdx ? 'active' : (a !== undefined ? (a === q.correctIndex ? 'ok' : 'err') : '');
+      return '<button type="button" class="' + cls + '" data-q="' + i + '">' + (i + 1) + '</button>';
+    }).join('');
+    document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { qIdx = Number(b.dataset.q); renderQuiz(); }));
+
+    const q = DATA.quiz[qIdx];
+    const chosen = answers[q.id];
+    const isAns = chosen !== undefined;
+    const isOk = chosen === q.correctIndex;
+    const optsHtml = q.options.map((o, i) => {
+      let c = 'opt-btn';
+      if (isAns && i === q.correctIndex) c += ' right';
+      else if (isAns && i === chosen) c += ' wrong';
+      return '<button type="button" class="' + c + '" data-opt="' + i + '" ' + (isAns ? 'disabled' : '') + '><span class="mono"><strong>' + letters[i] + '</strong></span><span>' + o + '</span></button>';
+    }).join('');
+    document.getElementById('quiz-card').innerHTML =
+      '<p class="kicker">Pregunta ' + (qIdx + 1) + ' de ' + total + ' · ' + q.topic + '</p>' +
+      '<h3 style="margin:0.5rem 0 1rem; font-size:1.15rem;">' + q.question + '</h3>' +
+      optsHtml +
+      (isAns ? '<div class="status ' + (isOk ? 'ok' : 'err') + '"><strong>' + (isOk ? 'Correcte!' : 'Incorrecte — Opció correcta: ' + letters[q.correctIndex]) + '</strong><br>' + q.explanation + '</div>' : '') +
+      '<div style="display:flex; justify-content:space-between; margin-top:1rem;">' +
+      '<button type="button" class="btn" id="q-prev" ' + (qIdx===0?'disabled':'') + '>Anterior</button>' +
+      '<button type="button" class="btn btn-primary" id="q-next" ' + (qIdx===total-1?'disabled':'') + '>Següent</button></div>';
+
+    document.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => { answers[q.id] = Number(b.dataset.opt); renderQuiz(); }));
+    document.getElementById('q-prev').addEventListener('click', () => { if (qIdx > 0) { qIdx--; renderQuiz(); } });
+    document.getElementById('q-next').addEventListener('click', () => { if (qIdx < total - 1) { qIdx++; renderQuiz(); } });
+
+    const sumEl = document.getElementById('quiz-summary');
+    if (answered === total) {
+      sumEl.style.display = 'block';
+      sumEl.innerHTML = '<p class="kicker">Resultat final</p><div class="kpi" style="font-size:2rem;">' + score + '/' + total + '</div><p>Pots reiniciar el qüestionari en qualsevol moment. No es desa cap dada personal.</p>';
+    } else {
+      sumEl.style.display = 'none';
+    }
+  }
+  document.getElementById('quiz-reset').addEventListener('click', () => { answers = {}; qIdx = 0; renderQuiz(); });
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
