@@ -1,0 +1,3321 @@
+<!doctype html>
+<html lang="ca" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pila TCP/IP · Laboratori interactiu SMX</title>
+  <meta name="description" content="Aplicació web interactiva per a alumnes de 1r de SMX per explorar les 4 capes TCP/IP, simular encapsulament, comparar TCP i UDP, i practicar amb reptes gamificats." />
+  <meta property="og:title" content="Pila TCP/IP · Laboratori interactiu SMX" />
+  <meta property="og:description" content="Aplicació web interactiva per a alumnes de 1r de SMX per explorar les 4 capes TCP/IP, simular encapsulament, comparar TCP i UDP, i practicar amb reptes gamificats." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    /* ============================
+       VARIABLES DE TEMA (Clar / Fosc)
+       ============================ */
+    :root {
+      color-scheme: light;
+      --bg-canvas: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-soft: rgba(255, 255, 255, 0.88);
+      --bg-surface-alt: #f8fafc;
+      --bg-inset: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.9);
+      --bg-footer: #ffffff;
+      --bg-toast: rgba(255, 255, 255, 0.96);
+
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+
+      --border-main: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --grid-line: rgba(15, 23, 42, 0.055);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-elevated: 0 10px 24px -6px rgba(15, 23, 42, 0.14);
+
+      --cyan-text: #0e7490;
+      --cyan-solid: #0891b2;
+      --cyan-solid-hover: #06b6d4;
+      --cyan-solid-fg: #ffffff;
+      --cyan-soft: rgba(6, 182, 212, 0.1);
+      --cyan-soft-strong: rgba(6, 182, 212, 0.16);
+      --cyan-border: rgba(6, 182, 212, 0.45);
+      --cyan-dark-text: #164e63;
+
+      --violet-text: #6d28d9;
+      --violet-solid: #7c3aed;
+      --violet-solid-hover: #8b5cf6;
+      --violet-solid-fg: #ffffff;
+      --violet-soft: rgba(139, 92, 246, 0.1);
+      --violet-soft-strong: rgba(139, 92, 246, 0.16);
+      --violet-border: rgba(139, 92, 246, 0.45);
+      --violet-dark-text: #4c1d95;
+
+      --emerald-text: #047857;
+      --emerald-solid: #059669;
+      --emerald-solid-hover: #10b981;
+      --emerald-solid-fg: #ffffff;
+      --emerald-soft: rgba(16, 185, 129, 0.1);
+      --emerald-soft-strong: rgba(16, 185, 129, 0.16);
+      --emerald-border: rgba(16, 185, 129, 0.45);
+      --emerald-dark-text: #064e3b;
+
+      --orange-text: #c2410c;
+      --orange-solid: #f97316;
+      --orange-solid-hover: #fb923c;
+      --orange-solid-fg: #ffffff;
+      --orange-soft: rgba(249, 115, 22, 0.1);
+      --orange-soft-strong: rgba(249, 115, 22, 0.16);
+      --orange-border: rgba(249, 115, 22, 0.45);
+      --orange-dark-text: #7c2d12;
+
+      --amber-text: #b45309;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.45);
+      --amber-dark-text: #78350f;
+
+      --rose-text: #be123c;
+      --rose-soft: rgba(244, 63, 94, 0.12);
+      --rose-border: rgba(244, 63, 94, 0.5);
+      --rose-dark-text: #881337;
+
+      --sky-text: #0369a1;
+      --sky-soft: rgba(14, 165, 233, 0.1);
+      --sky-border: rgba(14, 165, 233, 0.45);
+
+      --fuchsia-text: #a21caf;
+      --fuchsia-soft: rgba(217, 70, 239, 0.1);
+      --fuchsia-border: rgba(217, 70, 239, 0.45);
+
+      --btn-primary-dark-bg: #0f172a;
+      --btn-primary-dark-fg: #ffffff;
+      --btn-primary-dark-hover: #1e293b;
+
+      --scroll-track: #e2e8f0;
+      --scroll-thumb: #94a3b8;
+      --scroll-thumb-hover: #64748b;
+    }
+
+    html.dark {
+      color-scheme: dark;
+      --bg-canvas: #090e1a;
+      --bg-surface: #0f172a;
+      --bg-surface-soft: rgba(15, 23, 42, 0.82);
+      --bg-surface-alt: rgba(2, 6, 23, 0.65);
+      --bg-inset: #020617;
+      --bg-header: rgba(9, 14, 26, 0.9);
+      --bg-footer: #080d17;
+      --bg-toast: rgba(2, 6, 23, 0.96);
+
+      --text-main: #f8fafc;
+      --text-body: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+
+      --border-main: #1e293b;
+      --border-strong: #334155;
+      --grid-line: rgba(148, 163, 184, 0.04);
+      --shadow-card: none;
+      --shadow-elevated: 0 18px 40px -10px rgba(2, 6, 23, 0.85);
+
+      --cyan-text: #67e8f9;
+      --cyan-solid: #06b6d4;
+      --cyan-solid-hover: #22d3ee;
+      --cyan-solid-fg: #020617;
+      --cyan-soft: rgba(6, 182, 212, 0.12);
+      --cyan-soft-strong: rgba(6, 182, 212, 0.22);
+      --cyan-border: rgba(34, 211, 238, 0.45);
+      --cyan-dark-text: #cffafe;
+
+      --violet-text: #c4b5fd;
+      --violet-solid: #8b5cf6;
+      --violet-solid-hover: #a78bfa;
+      --violet-solid-fg: #020617;
+      --violet-soft: rgba(139, 92, 246, 0.12);
+      --violet-soft-strong: rgba(139, 92, 246, 0.22);
+      --violet-border: rgba(167, 139, 250, 0.45);
+      --violet-dark-text: #ede9fe;
+
+      --emerald-text: #6ee7b7;
+      --emerald-solid: #10b981;
+      --emerald-solid-hover: #34d399;
+      --emerald-solid-fg: #020617;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --emerald-soft-strong: rgba(16, 185, 129, 0.2);
+      --emerald-border: rgba(52, 211, 153, 0.45);
+      --emerald-dark-text: #d1fae5;
+
+      --orange-text: #fdba74;
+      --orange-solid: #f97316;
+      --orange-solid-hover: #fb923c;
+      --orange-solid-fg: #020617;
+      --orange-soft: rgba(249, 115, 22, 0.12);
+      --orange-soft-strong: rgba(249, 115, 22, 0.2);
+      --orange-border: rgba(251, 146, 60, 0.45);
+      --orange-dark-text: #ffedd5;
+
+      --amber-text: #fcd34d;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.48);
+      --amber-dark-text: #fef3c7;
+
+      --rose-text: #fda4af;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.55);
+      --rose-dark-text: #ffe4e6;
+
+      --sky-text: #7dd3fc;
+      --sky-soft: rgba(14, 165, 233, 0.12);
+      --sky-border: rgba(56, 189, 248, 0.45);
+
+      --fuchsia-text: #f0abfc;
+      --fuchsia-soft: rgba(217, 70, 239, 0.12);
+      --fuchsia-border: rgba(232, 121, 249, 0.45);
+
+      --btn-primary-dark-bg: #f1f5f9;
+      --btn-primary-dark-fg: #020617;
+      --btn-primary-dark-hover: #ffffff;
+
+      --scroll-track: #0b1220;
+      --scroll-thumb: #243248;
+      --scroll-thumb-hover: #334766;
+    }
+
+    /* ============================
+       RESET I TIPOGRAFIA BASE
+       ============================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: var(--text-main);
+      line-height: 1.5;
+      letter-spacing: 0.005em;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    h1, h2, h3, h4 {
+      text-wrap: balance;
+      letter-spacing: -0.02em;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--cyan-solid);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .icon-sm { width: 0.875rem; height: 0.875rem; }
+    .icon-md { width: 1.25rem; height: 1.25rem; }
+    .icon-lg { width: 1.5rem; height: 1.5rem; }
+    .icon-xl { width: 2rem; height: 2rem; }
+
+    /* ============================
+       ESTRUCTURA PRINCIPAL
+       ============================ */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--border-main);
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .header-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 0 1rem;
+      height: 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .header-inner { padding: 0 1.5rem; height: 4rem; gap: 2rem; }
+    }
+
+    .brand-btn {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 150ms ease;
+    }
+    .brand-btn:hover { color: var(--cyan-text); }
+    @media (min-width: 640px) { .brand-btn { font-size: 1.125rem; } }
+
+    .nav-desktop {
+      display: none;
+      align-items: center;
+      gap: 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    @media (min-width: 768px) { .nav-desktop { display: flex; } }
+
+    .nav-link {
+      position: relative;
+      padding: 0.25rem 0;
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: var(--text-body);
+      transition: color 150ms ease;
+    }
+    .nav-link:hover { color: var(--text-main); }
+    .nav-link.active {
+      color: var(--cyan-text);
+      font-weight: 600;
+    }
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1.35rem;
+      height: 2px;
+      background: var(--cyan-solid);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .header-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-inset);
+      padding: 0.375rem 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-main);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+    @media (min-width: 640px) { .header-pill-btn { padding: 0.375rem 0.75rem; } }
+    .header-pill-btn:hover { border-color: var(--cyan-border); }
+
+    .theme-label { display: none; }
+    @media (min-width: 640px) { .theme-label { display: inline; } }
+
+    .nav-mobile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem;
+      padding: 0.375rem 0.5rem;
+      border-top: 1px solid var(--border-main);
+      overflow-x: auto;
+    }
+    @media (min-width: 768px) { .nav-mobile { display: none; } }
+
+    .nav-mobile-btn {
+      flex: 1;
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .nav-mobile-btn:hover { color: var(--text-main); }
+    .nav-mobile-btn.active {
+      background: var(--cyan-soft-strong);
+      color: var(--cyan-text);
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 2.5rem;
+    }
+    @media (min-width: 640px) {
+      main { padding: 2.5rem 1.5rem 3rem; }
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border-main);
+      background: var(--bg-footer);
+      padding: 1.25rem 1rem;
+      transition: background-color 180ms ease;
+    }
+    .footer-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    @media (min-width: 640px) {
+      .footer-inner { flex-direction: row; text-align: left; }
+      .site-footer { padding: 1.25rem 1.5rem; }
+    }
+
+    /* ============================
+       COMPONENTS REUTILITZABLES
+       ============================ */
+    .stack-gap { display: flex; flex-direction: column; gap: 1.5rem; }
+    .stack-gap-lg { display: flex; flex-direction: column; gap: 2rem; }
+    .stack-gap-sm { display: flex; flex-direction: column; gap: 0.75rem; }
+    .stack-gap-xs { display: flex; flex-direction: column; gap: 0.375rem; }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border-main);
+      padding-bottom: 1.5rem;
+    }
+    @media (min-width: 768px) {
+      .section-head-row {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .section-kicker { font-size: 0.875rem; font-weight: 500; }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+    @media (min-width: 640px) { .section-title { font-size: 1.875rem; } }
+
+    .section-desc {
+      font-size: 0.875rem;
+      color: var(--text-body);
+      line-height: 1.6;
+      max-width: 44rem;
+    }
+    @media (min-width: 640px) { .section-desc { font-size: 1rem; } }
+
+    .card {
+      border-radius: 1rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-card);
+    }
+    @media (min-width: 640px) { .card-lg { padding: 1.75rem; } }
+
+    .card-soft {
+      border-radius: 1rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface-soft);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .subcard {
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface-alt);
+      padding: 1rem;
+    }
+
+    .progress-box { width: 100%; flex-shrink: 0; }
+    @media (min-width: 768px) { .progress-box { width: 16rem; } }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-body);
+      margin-bottom: 0.45rem;
+    }
+
+    .progress-track {
+      height: 0.5rem;
+      width: 100%;
+      border-radius: 9999px;
+      background: var(--border-main);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 300ms ease;
+    }
+    .grad-explorer { background: linear-gradient(to right, #06b6d4, #8b5cf6, #10b981); }
+    .grad-quiz { background: linear-gradient(to right, #8b5cf6, #06b6d4); }
+    .grad-badges { background: linear-gradient(to right, #06b6d4, #10b981, #f59e0b); }
+
+    /* Botons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+    }
+    @media (min-width: 640px) { .btn { font-size: 0.875rem; } }
+    .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.75rem; }
+
+    .btn-cyan {
+      background: var(--cyan-solid);
+      color: var(--cyan-solid-fg);
+      font-weight: 600;
+    }
+    .btn-cyan:hover:not(:disabled) { background: var(--cyan-solid-hover); }
+
+    .btn-violet {
+      background: var(--violet-solid);
+      color: var(--violet-solid-fg);
+      font-weight: 600;
+    }
+    .btn-violet:hover:not(:disabled) { background: var(--violet-solid-hover); }
+
+    .btn-emerald {
+      background: var(--emerald-solid);
+      color: var(--emerald-solid-fg);
+      font-weight: 600;
+    }
+    .btn-emerald:hover:not(:disabled) { background: var(--emerald-solid-hover); }
+
+    .btn-contrast {
+      background: var(--btn-primary-dark-bg);
+      color: var(--btn-primary-dark-fg);
+      font-weight: 600;
+      padding: 0.625rem 1.25rem;
+    }
+    .btn-contrast:hover:not(:disabled) { background: var(--btn-primary-dark-hover); }
+
+    .btn-secondary {
+      border-color: var(--border-strong);
+      background: var(--bg-inset);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--text-muted); }
+
+    .btn-outline {
+      border-color: var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-body);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--bg-inset);
+      color: var(--text-main);
+    }
+
+    .btn-ghost-border {
+      border-color: var(--border-main);
+      background: var(--bg-surface-alt);
+      color: var(--text-body);
+    }
+    .btn-ghost-border:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .btn-violet-soft {
+      border-color: var(--violet-border);
+      background: var(--violet-soft);
+      color: var(--violet-dark-text);
+    }
+    .btn-violet-soft:hover:not(:disabled) { background: var(--violet-soft-strong); }
+
+    .btn-amber-soft {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber-dark-text);
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem;
+      border-radius: 0.5rem;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-main);
+      align-self: flex-start;
+    }
+    .seg-btn {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border-radius: 0.375rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .seg-btn:hover { color: var(--text-main); }
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-card);
+      font-weight: 600;
+    }
+    .seg-btn.active-orange {
+      background: var(--orange-solid);
+      color: var(--orange-solid-fg);
+      font-weight: 600;
+    }
+    .seg-btn.active-cyan {
+      background: var(--cyan-solid);
+      color: var(--cyan-solid-fg);
+      font-weight: 600;
+    }
+
+    /* Colors semàntics */
+    .c-cyan { color: var(--cyan-text); }
+    .c-violet { color: var(--violet-text); }
+    .c-emerald { color: var(--emerald-text); }
+    .c-orange { color: var(--orange-text); }
+    .c-amber { color: var(--amber-text); }
+    .c-rose { color: var(--rose-text); }
+    .c-sky { color: var(--sky-text); }
+    .c-fuchsia { color: var(--fuchsia-text); }
+    .c-muted { color: var(--text-muted); }
+    .c-body { color: var(--text-body); }
+    .c-main { color: var(--text-main); }
+
+    /* ============================
+       MODUL 1: EXPLORADOR
+       ============================ */
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .explorer-grid {
+        grid-template-columns: 5fr 7fr;
+        gap: 2rem;
+      }
+    }
+
+    .layer-btn {
+      width: 100%;
+      text-align: left;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface-soft);
+      padding: 1rem 1.15rem;
+      transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+    }
+    .layer-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface);
+    }
+    .layer-btn.selected {
+      transform: translateX(4px);
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .layer-btn-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+    .layer-btn-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+    .icon-box {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-inset);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--text-body);
+    }
+    .icon-box-sm {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+    .icon-box-lg {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.75rem;
+    }
+
+    .layer-detail-card {
+      border-radius: 1rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-card);
+    }
+    @media (min-width: 640px) { .layer-detail-card { padding: 1.75rem; } }
+
+    .two-col-sm {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 640px) { .two-col-sm { grid-template-columns: 1fr 1fr; } }
+
+    .header-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+    @media (min-width: 640px) { .header-fields-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .field-chip {
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-main);
+      padding: 0.5rem 0.625rem;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .proto-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .proto-btn {
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface-alt);
+      padding: 0.45rem 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-body);
+      white-space: nowrap;
+      transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+    .proto-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    /* Diagrama niat de PDU */
+    .pdu-scroll { overflow-x: auto; padding-bottom: 0.25rem; }
+    .pdu-nested { min-width: 600px; }
+    .pdu-link {
+      border-radius: 0.75rem;
+      border: 1px solid var(--orange-border);
+      background: var(--orange-soft);
+      padding: 0.625rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pdu-inet {
+      flex: 1;
+      border-radius: 0.5rem;
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-soft);
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pdu-trans {
+      flex: 1;
+      border-radius: 0.5rem;
+      border: 1px solid var(--violet-border);
+      background: var(--violet-soft);
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pdu-data {
+      flex: 1;
+      border-radius: 0.375rem;
+      border: 1px solid var(--cyan-border);
+      background: var(--cyan-soft-strong);
+      padding: 0.5rem 0.75rem;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--cyan-dark-text);
+    }
+    .pdu-tag {
+      flex-shrink: 0;
+      padding: 0.5rem 0.625rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .pdu-labels {
+      min-width: 600px;
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0.5rem 0;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    /* ============================
+       SUB-PESTANYES (Simulacions / Avaluació)
+       ============================ */
+    .subtabs-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 640px) { .subtabs-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .subtab-btn {
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface);
+      padding: 0.875rem;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      color: var(--text-body);
+      transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+    .subtab-btn:hover { border-color: var(--border-strong); }
+    .subtab-btn.active-cyan {
+      border-color: var(--cyan-border);
+      background: var(--cyan-soft);
+      color: var(--cyan-dark-text);
+    }
+    .subtab-btn.active-emerald {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+      color: var(--emerald-dark-text);
+    }
+
+    /* Barra de controls */
+    .ctrl-top {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    @media (min-width: 1024px) {
+      .ctrl-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .ctrl-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-main);
+    }
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* ============================
+       SIMULACIÓ 1: ENCAPSULAMENT
+       ============================ */
+    .encap-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+    @media (min-width: 1024px) {
+      .encap-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .stack-row {
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface-alt);
+      padding: 0.75rem 0.875rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      transition: transform 250ms ease, border-color 250ms ease, background-color 250ms ease;
+    }
+    .stack-row.waiting { color: var(--text-subtle); opacity: 0.72; }
+    .stack-row.passed { color: var(--text-body); border-color: var(--border-strong); }
+    .stack-row.active {
+      transform: scale(1.02);
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .encap-shell {
+      border-radius: 0.75rem;
+      padding: 0.5rem;
+      border: 1px dashed var(--border-strong);
+      transition: background-color 250ms ease, border-color 250ms ease;
+    }
+    .encap-shell-inner {
+      border-radius: 0.5rem;
+      padding: 0.5rem;
+      border: 1px dashed var(--border-strong);
+      transition: background-color 250ms ease, border-color 250ms ease;
+    }
+    .encap-shell-link {
+      border-style: solid;
+      border-color: var(--orange-border);
+      background: var(--orange-soft-strong);
+    }
+    .encap-shell-inet {
+      border-style: solid;
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft-strong);
+    }
+    .encap-shell-trans {
+      border-style: solid;
+      border-color: var(--violet-border);
+      background: var(--violet-soft-strong);
+    }
+    .encap-payload {
+      border-radius: 0.375rem;
+      border: 1px solid var(--cyan-border);
+      background: var(--cyan-soft-strong);
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .bits-box {
+      position: relative;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      border: 1px solid var(--orange-border);
+      background: var(--orange-soft);
+      padding: 1.5rem 0.75rem;
+      text-align: center;
+    }
+    .bits-stream {
+      font-size: 0.8125rem;
+      letter-spacing: 0.2em;
+      color: var(--orange-text);
+      white-space: nowrap;
+      animation: bit-flow-right 1.6s linear infinite;
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 0.25rem;
+    }
+    .step-dot {
+      flex: 1;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background: var(--border-main);
+      transition: background-color 150ms ease;
+    }
+    .step-dot.done { background: rgba(6, 182, 212, 0.45); }
+    .step-dot.active { background: var(--cyan-solid); }
+
+    /* ============================
+       SIMULACIÓ 2: TCP VS UDP
+       ============================ */
+    .tcpudp-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+    @media (min-width: 1024px) {
+      .tcpudp-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .seq-box {
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface-alt);
+      padding: 0.75rem;
+    }
+    @media (min-width: 640px) { .seq-box { padding: 1rem; } }
+
+    .seq-svg { width: 100%; height: auto; display: block; }
+    .seq-node-rect { fill: var(--bg-surface); stroke: var(--text-main); stroke-width: 1.8; }
+    .seq-node-text { fill: var(--text-main); font-size: 15px; font-weight: 700; }
+    .seq-lifeline { stroke: var(--text-main); stroke-width: 2.3; }
+    .seq-arrow-label { fill: var(--text-main); font-size: 12px; font-weight: 700; }
+    .seq-sep-bg { fill: var(--bg-surface-alt); }
+    .seq-c-red { stroke: var(--rose-text); }
+    .seq-t-red { fill: var(--rose-text); }
+    .seq-c-blue { stroke: var(--sky-text); }
+    .seq-t-blue { fill: var(--sky-text); }
+    .seq-c-green { stroke: var(--emerald-text); }
+    .seq-t-green { fill: var(--emerald-text); }
+    .seq-c-violet { stroke: var(--violet-text); }
+    .seq-t-violet { fill: var(--violet-text); }
+    .seq-c-amber { stroke: var(--amber-text); }
+    .seq-t-amber { fill: var(--amber-text); }
+
+    .metrics-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      padding-top: 0.625rem;
+      border-top: 1px solid var(--border-main);
+      text-align: center;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.8125rem;
+    }
+    @media (min-width: 640px) { table.cmp-table { font-size: 0.875rem; } }
+    table.cmp-table th {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-main);
+      background: var(--bg-surface-alt);
+      font-weight: 600;
+    }
+    table.cmp-table td {
+      padding: 0.625rem 1rem;
+      border-bottom: 1px solid var(--border-main);
+      color: var(--text-body);
+    }
+    table.cmp-table tr:last-child td { border-bottom: none; }
+
+    /* ============================
+       SIMULACIÓ 3: ROUTER DE PORTS
+       ============================ */
+    .ports-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .ports-grid { grid-template-columns: 5fr 1fr 6fr; }
+    }
+
+    .ports-connector {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding-top: 7rem;
+    }
+    @media (min-width: 1024px) { .ports-connector { display: flex; } }
+    .connector-circle {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 640px) { .services-grid { grid-template-columns: 1fr 1fr; } }
+
+    .service-btn {
+      text-align: left;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface);
+      padding: 0.875rem;
+      transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+    .service-btn:hover { border-color: var(--border-strong); }
+    .service-btn.correct {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft-strong);
+      transform: scale(1.02);
+    }
+    .service-btn.wrong {
+      border-color: var(--rose-border);
+      background: var(--rose-soft);
+    }
+
+    .ranges-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 768px) { .ranges-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    /* ============================
+       MODUL 3: AVALUACIÓ
+       ============================ */
+    .drag-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.625rem;
+    }
+    .drag-chip {
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: grab;
+      user-select: none;
+      transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+    .drag-chip:active { cursor: grabbing; }
+    .drag-chip.kind-pdu {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber-dark-text);
+    }
+    .drag-chip.selected {
+      border-color: var(--cyan-solid);
+      background: var(--cyan-soft-strong);
+      color: var(--cyan-dark-text);
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 2px var(--cyan-border);
+    }
+
+    .drop-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 768px) { .drop-grid { grid-template-columns: 1fr 1fr; } }
+
+    .drop-zone {
+      border-radius: 1rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface);
+      padding: 1.15rem;
+      min-height: 155px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+      box-shadow: var(--shadow-card);
+    }
+    .drop-zone.ready {
+      border-style: dashed;
+      cursor: pointer;
+    }
+    .drop-zone.drag-over {
+      box-shadow: 0 0 0 2px var(--cyan-border);
+    }
+
+    .placed-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-main);
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .placed-chip.right {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft-strong);
+      color: var(--emerald-dark-text);
+    }
+    .placed-chip.wrong {
+      border-color: var(--rose-border);
+      background: var(--rose-soft);
+      color: var(--rose-dark-text);
+    }
+
+    /* Qüestionari */
+    .quiz-wrap { max-width: 48rem; margin: 0 auto; }
+    .quiz-nums { display: flex; flex-wrap: wrap; gap: 0.375rem; padding-top: 0.25rem; }
+    .quiz-num {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 0.375rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface-alt);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .quiz-num.active {
+      border-color: var(--cyan-solid);
+      background: var(--cyan-soft-strong);
+      color: var(--cyan-dark-text);
+    }
+    .quiz-num.ok {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft-strong);
+      color: var(--emerald-text);
+    }
+    .quiz-num.bad {
+      border-color: var(--rose-border);
+      background: var(--rose-soft);
+      color: var(--rose-text);
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface-alt);
+      padding: 1rem;
+      font-size: 0.875rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-inset);
+    }
+    .quiz-opt:disabled { opacity: 1; cursor: default; }
+    .quiz-opt.is-right {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft-strong);
+      color: var(--emerald-dark-text);
+    }
+    .quiz-opt.is-wrong {
+      border-color: var(--rose-border);
+      background: var(--rose-soft);
+      color: var(--rose-dark-text);
+    }
+    .quiz-opt.is-muted {
+      opacity: 0.5;
+    }
+
+    /* Alertes / Feedback */
+    .alert {
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-main);
+      padding: 1rem;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.625rem;
+    }
+    .alert-ok {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+      color: var(--emerald-dark-text);
+    }
+    .alert-bad {
+      border-color: var(--rose-border);
+      background: var(--rose-soft);
+      color: var(--rose-dark-text);
+    }
+
+    /* Resultats */
+    .results-wrap { max-width: 56rem; margin: 0 auto; }
+    .rank-hero {
+      border-radius: 1rem;
+      border: 1px solid var(--border-main);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    .rank-icon-box {
+      width: 4rem;
+      height: 4rem;
+      margin: 0 auto;
+      border-radius: 1rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: gentle-float 2.4s ease-in-out infinite;
+    }
+    .results-stats {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      max-width: 40rem;
+      margin: 0 auto;
+    }
+    @media (min-width: 640px) { .results-stats { grid-template-columns: repeat(3, 1fr); } }
+
+    .review-item {
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border-main);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.625rem;
+    }
+    .review-item:last-child { border-bottom: none; }
+
+    /* Insígnies */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 640px) { .badges-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .badges-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .badge-card {
+      border-radius: 1rem;
+      border: 1px solid var(--border-main);
+      background: var(--bg-surface-soft);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .badge-card.locked { opacity: 0.76; }
+
+    /* Toast notificació */
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 40;
+      width: calc(100vw - 2rem);
+      max-width: 24rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--cyan-border);
+      background: var(--bg-toast);
+      padding: 1rem;
+      box-shadow: var(--shadow-elevated);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      animation: badge-pop 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Utilitats d'estil de capa */
+    .tone-cyan { border-color: var(--cyan-border); background: var(--cyan-soft); color: var(--cyan-text); }
+    .tone-violet { border-color: var(--violet-border); background: var(--violet-soft); color: var(--violet-text); }
+    .tone-emerald { border-color: var(--emerald-border); background: var(--emerald-soft); color: var(--emerald-text); }
+    .tone-orange { border-color: var(--orange-border); background: var(--orange-soft); color: var(--orange-text); }
+    .tone-sky { border-color: var(--sky-border); background: var(--sky-soft); color: var(--sky-text); }
+    .tone-amber { border-color: var(--amber-border); background: var(--amber-soft); color: var(--amber-text); }
+
+    .b-cyan { border-color: var(--cyan-border) !important; }
+    .b-violet { border-color: var(--violet-border) !important; }
+    .b-emerald { border-color: var(--emerald-border) !important; }
+    .b-orange { border-color: var(--orange-border) !important; }
+
+    /* Animacions */
+    @keyframes bit-flow-right {
+      0% { transform: translateX(-12%); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(12%); opacity: 0; }
+    }
+    @keyframes card-enter {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes badge-pop {
+      0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes gentle-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes shake-x {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .anim-enter { animation: card-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .anim-shake { animation: shake-x 320ms ease-in-out; }
+
+    /* Scrollbar subtil */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--scroll-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand-btn" id="brandBtn">Pila TCP/IP</button>
+      <nav class="nav-desktop" aria-label="Navegació principal" id="navDesktop"></nav>
+      <div class="header-actions">
+        <button type="button" class="header-pill-btn" id="themeBtn" aria-label="Canviar a mode clar" title="Canviar a mode clar"></button>
+        <button type="button" class="header-pill-btn" id="badgesBtn" aria-label="Veure insígnies"></button>
+      </div>
+    </div>
+    <nav class="nav-mobile" aria-label="Navegació mòbil" id="navMobile"></nav>
+  </header>
+
+  <main id="appMain"></main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Recurs interactiu per a 1r de SMX · Pila de Protocols TCP/IP</span>
+      <span>100% al navegador · Sense registre, APIs externes ni dades personals</span>
+    </div>
+  </footer>
+
+  <div id="toastRoot"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================
+         ICONES SVG EN LÍNIA (Sense dependències)
+         ============================ */
+      function svgIcon(paths, cls) {
+        return '<svg class="icon ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+      }
+
+      const ICONS = {
+        globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+        shieldCheck: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+        shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+        network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+        radio: '<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>',
+        checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+        xCircle: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+        cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
+        lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+        layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+        arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+        arrowLR: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+        chevLeft: '<path d="m15 18-6-6 6-6"/>',
+        chevRight: '<path d="m9 18 6-6-6-6"/>',
+        play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+        pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+        reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+        send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+        monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+        server: '<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>',
+        router: '<rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6.01 18H6"/><path d="M10.01 18H10"/><path d="M15 10v4"/><path d="M17.84 7.17a4 4 0 0 0-5.66 0"/><path d="M20.66 4.34a8 8 0 0 0-11.31 0"/>',
+        zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+        alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+        eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+        shuffle: '<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
+        laptop: '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
+        info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+        hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+        grip: '<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
+        clipboard: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+        trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+        award: '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
+        lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+        moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+        x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      };
+
+      /* ============================
+         DADES EDUCATIVES (100% IDÈNTIQUES)
+         ============================ */
+      const LAYERS = [
+        {
+          id: 'aplicacio',
+          order: 4,
+          tone: 'cyan',
+          icon: 'globe',
+          name: 'Capa d’Aplicació',
+          shortName: 'Aplicació',
+          pdu: 'Dades',
+          pduShort: 'Dades',
+          osiEquivalent: 'Capes 5, 6 i 7 (Sessió, Presentació i Aplicació)',
+          addressing: 'URLs, noms de domini i serveis associats a ports',
+          mainFunction: 'És la capa més propera a l’usuari. Proporciona els serveis de xarxa que utilitzen el navegador, el client de correu o la consola remota per intercanviar informació comprensible.',
+          analogy: 'És com la carta que escrius en un idioma que tant tu com el destinatari enteneu.',
+          smxTip: 'Quan escrius una adreça al navegador o fas una consulta amb nslookup, estàs treballant directament amb protocols d’aquesta capa.',
+          headerFields: ['Petició / Ordre', 'Capçaleres del servei', 'Contingut / Cos'],
+          protocols: [
+            { id: 'http', name: 'HTTP', port: '80', transport: 'TCP', summary: 'Transferència de pàgines web en text pla (sense xifrar).', example: 'http://exemple.cat' },
+            { id: 'https', name: 'HTTPS', port: '443', transport: 'TCP', summary: 'Versió segura d’HTTP que xifra la comunicació mitjançant TLS/SSL.', example: 'https://banc.exemple.cat' },
+            { id: 'dns', name: 'DNS', port: '53', transport: 'TCP/UDP', summary: 'Tradueix noms de domini legibles a adreces IP numèriques.', example: 'xtec.cat → 195.55.134.x' },
+            { id: 'ftp', name: 'FTP', port: '20 / 21', transport: 'TCP', summary: 'Transferència de fitxers entre client i servidor (21 control, 20 dades).', example: 'Pujar fitxers a un servidor web' },
+            { id: 'ssh', name: 'SSH', port: '22', transport: 'TCP', summary: 'Accés remot segur i xifrat a la línia d’ordres d’un equip o servidor.', example: 'ssh alumne@192.168.1.50' },
+            { id: 'smtp', name: 'SMTP', port: '25', transport: 'TCP', summary: 'Enviament i encaminament de correu electrònic entre servidors.', example: 'Enviar un correu electrònic' },
+            { id: 'dhcp', name: 'DHCP', port: '67 / 68', transport: 'UDP', summary: 'Assigna automàticament IP, màscara, porta d’enllaç i DNS als equips.', example: 'Connectar el mòbil a la Wi-Fi de l’institut' },
+          ],
+        },
+        {
+          id: 'transport',
+          order: 3,
+          tone: 'violet',
+          icon: 'shieldCheck',
+          name: 'Capa de Transport',
+          shortName: 'Transport',
+          pdu: 'Segment (TCP) / Datagrama (UDP)',
+          pduShort: 'Segment / Datagrama',
+          osiEquivalent: 'Capa 4 (Transport)',
+          addressing: 'Ports origen i destí (0 – 65535)',
+          mainFunction: 'Connecta aplicacions concretes entre dos dispositius gràcies als ports. Decideix si cal una entrega fiable i ordenada (TCP) o una entrega ràpida i lleugera (UDP).',
+          analogy: 'És com el servei de missatgeria que decideix si envia un paquet certificat amb comprovant o correu ordinari ràpid.',
+          smxTip: 'Pots tenir el navegador, un joc i Spotify oberts a la vegada perquè cada programa escolta en un port diferent. Comprova-ho amb netstat!',
+          headerFields: ['Port origen', 'Port destí', 'Núm. seqüència / ACK', 'Checksum'],
+          protocols: [
+            { id: 'tcp', name: 'TCP', transport: 'TCP', summary: 'Orientat a connexió i fiable. Fa Three-Way Handshake, numera segments, controla errors i retransmet si es perd informació.', example: 'Web (HTTP/HTTPS), correu, descàrregues, SSH' },
+            { id: 'udp', name: 'UDP', transport: 'UDP', summary: 'Sense connexió i molt ràpid. Envia datagrames directament sense confirmar recepció ni retransmetre paquets perduts.', example: 'Streaming, videotrucades, videojocs, DNS, DHCP' },
+          ],
+        },
+        {
+          id: 'internet',
+          order: 2,
+          tone: 'emerald',
+          icon: 'network',
+          name: 'Capa d’Internet',
+          shortName: 'Internet',
+          pdu: 'Paquet',
+          pduShort: 'Paquet',
+          osiEquivalent: 'Capa 3 (Xarxa)',
+          addressing: 'Adreces IP lògiques (IPv4 i IPv6)',
+          mainFunction: 'S’encarrega d’adreçar de manera lògica els dispositius i trobar la millor ruta perquè els paquets arribin d’una xarxa a una altra travessant routers.',
+          analogy: 'És com el carrer i el codi postal del sobre que permeten que la carta creui ciutats i països.',
+          smxTip: 'Les ordres ping i tracert/traceroute treballen amb ICMP en aquesta capa per comprovar connectivitat i salts fins a una destinació.',
+          headerFields: ['IP origen', 'IP destí', 'TTL', 'Protocol superior'],
+          protocols: [
+            { id: 'ip', name: 'IP (IPv4 / IPv6)', transport: 'Cap', summary: 'Identifica lògicament els equips i encapsula els segments en paquets per encaminar-los entre xarxes.', example: 'IPv4: 192.168.1.10 · IPv6: 2001:db8::1' },
+            { id: 'icmp', name: 'ICMP', transport: 'Cap', summary: 'Envia missatges de control, diagnòstic i error sobre l’estat de la xarxa.', example: 'ping 8.8.8.8' },
+            { id: 'arp', name: 'ARP', transport: 'Cap', summary: 'Esbrina l’adreça física MAC associada a una adreça IP dins la xarxa local (LAN).', example: 'arp -a a la consola' },
+          ],
+        },
+        {
+          id: 'acces',
+          order: 1,
+          tone: 'orange',
+          icon: 'radio',
+          name: 'Capa d’Accés a la Xarxa',
+          shortName: 'Accés a la Xarxa',
+          pdu: 'Trama (i bits al medi físic)',
+          pduShort: 'Trama',
+          osiEquivalent: 'Capes 1 i 2 (Física i Enllaç de dades)',
+          addressing: 'Adreces físiques MAC (48 bits, ex. A4:5E:60:12:34:56)',
+          mainFunction: 'Controla com viatgen les dades pel medi físic real (cable de coure, fibra òptica o ones Wi-Fi) entre dos nodes veïns de la mateixa xarxa local.',
+          analogy: 'És la carretera física i el camió que transporta físicament els paquets fins al següent encreuament.',
+          smxTip: 'A diferència de la IP (que canvia segons la xarxa), la MAC ve gravada de fàbrica a la targeta de xarxa (NIC).',
+          headerFields: ['MAC destí', 'MAC origen', 'Tipus (EtherType)', 'FCS (CRC)'],
+          protocols: [
+            { id: 'ethernet', name: 'Ethernet', transport: 'Cap', summary: 'Estàndard principal per a xarxes locals cablejades (IEEE 802.3) amb connectors RJ-45.', example: 'Cable Cat6 entre PC i switch' },
+            { id: 'wifi', name: 'Wi-Fi (802.11)', transport: 'Cap', summary: 'Tecnologia sense fil per transmetre trames mitjançant ones de ràdio dins d’una xarxa local.', example: 'Portàtil connectat al punt d’accés' },
+          ],
+        },
+      ];
+
+      const ENCAPSULATION_PRESETS = [
+        { id: 'http-req', label: 'Petició web HTTP', protocol: 'HTTP', port: 80, clientPort: 51422, payload: 'GET /index.html', serverService: 'Servidor Web (Apache/Nginx)', transportType: 'TCP', clientIp: '192.168.1.10', serverIp: '93.184.216.34', clientMac: '00:1A:2B:3C:4D:5E', routerMac: 'A4:12:9C:80:01:FF', serverMac: 'F8:32:E4:90:AA:11' },
+        { id: 'dns-query', label: 'Consulta DNS', protocol: 'DNS', port: 53, clientPort: 58310, payload: 'QUERY xtec.cat (A)', serverService: 'Servidor DNS', transportType: 'UDP', clientIp: '192.168.1.10', serverIp: '8.8.8.8', clientMac: '00:1A:2B:3C:4D:5E', routerMac: 'A4:12:9C:80:01:FF', serverMac: 'D0:50:99:11:22:08' },
+        { id: 'ssh-cmd', label: 'Ordre remota SSH', protocol: 'SSH', port: 22, clientPort: 49812, payload: 'ls -la /var/www', serverService: 'Dimoni OpenSSH', transportType: 'TCP', clientIp: '192.168.1.10', serverIp: '192.168.1.50', clientMac: '00:1A:2B:3C:4D:5E', routerMac: 'A4:12:9C:80:01:FF', serverMac: 'B8:27:EB:44:55:66' },
+      ];
+
+      const ENCAP_STEPS = [
+        { index: 0, side: 'client', layer: 'aplicacio', title: 'Client · Capa d’Aplicació', actionTag: 'Creació de dades', description: 'L’usuari fa una acció i l’aplicació genera el missatge original en forma de dades.', pduName: 'Dades', showTransport: false, showInternet: false, showLink: false, showBits: false },
+        { index: 1, side: 'client', layer: 'transport', title: 'Client · Capa de Transport', actionTag: 'Encapsulament +Port', description: 'S’afegeix la capçalera de transport amb el port origen del client i el port destí del servei al servidor.', pduName: 'Segment / Datagrama', showTransport: true, showInternet: false, showLink: false, showBits: false },
+        { index: 2, side: 'client', layer: 'internet', title: 'Client · Capa d’Internet', actionTag: 'Encapsulament +IP', description: 'S’envolta el segment amb la capçalera IP (IP origen del client i IP destí del servidor) per poder encaminar-lo.', pduName: 'Paquet', showTransport: true, showInternet: true, showLink: false, showBits: false },
+        { index: 3, side: 'client', layer: 'acces', title: 'Client · Accés a la Xarxa', actionTag: 'Encapsulament +MAC / FCS', description: 'S’afegeix la capçalera Ethernet/MAC (adreces físiques del salt actual) i la cua FCS per detectar errors de transmissió.', pduName: 'Trama', showTransport: true, showInternet: true, showLink: true, showBits: false },
+        { index: 4, side: 'wire', layer: 'wire', title: 'Medi físic · Cable / Fibra / Wi-Fi', actionTag: 'Transmissió de bits', description: 'La targeta de xarxa transforma la trama en impulsos elèctrics, llum o ones de ràdio (seqüència de 0 i 1) cap al servidor.', pduName: 'Bits (01001101...)', showTransport: true, showInternet: true, showLink: true, showBits: true },
+        { index: 5, side: 'server', layer: 'acces', title: 'Servidor · Accés a la Xarxa', actionTag: 'Desencapsulament -MAC', description: 'El servidor reconstrueix els bits en trama, comprova el FCS, verifica la MAC destí i retira la capçalera Ethernet.', pduName: 'Paquet', showTransport: true, showInternet: true, showLink: false, showBits: false },
+        { index: 6, side: 'server', layer: 'internet', title: 'Servidor · Capa d’Internet', actionTag: 'Desencapsulament -IP', description: 'Comprova que la IP destí coincideix amb la seva pròpia adreça IP i retira la capçalera d’Internet.', pduName: 'Segment / Datagrama', showTransport: true, showInternet: false, showLink: false, showBits: false },
+        { index: 7, side: 'server', layer: 'transport', title: 'Servidor · Capa de Transport', actionTag: 'Desencapsulament -Port', description: 'Llegeix el port destí per saber a quina aplicació del servidor lliurar les dades i retira la capçalera de transport.', pduName: 'Dades', showTransport: false, showInternet: false, showLink: false, showBits: false },
+        { index: 8, side: 'done', layer: 'aplicacio', title: 'Servidor · Capa d’Aplicació', actionTag: 'Missatge rebut!', description: 'El servei del servidor rep exactament les dades originals que havia enviat el client i ja pot processar la petició.', pduName: 'Dades processades', showTransport: false, showInternet: false, showLink: false, showBits: false },
+      ];
+
+      const STACK_LAYERS = [
+        { id: 'aplicacio', label: 'Aplicació', tone: 'cyan' },
+        { id: 'transport', label: 'Transport', tone: 'violet' },
+        { id: 'internet', label: 'Internet', tone: 'emerald' },
+        { id: 'acces', label: 'Accés Xarxa', tone: 'orange' },
+      ];
+
+      const PORT_SERVICES = [
+        { port: 80, protocol: 'HTTP', label: 'Servidor Web HTTP', transport: 'TCP', description: 'Serveix pàgines web estàndard sense xifrar.', tone: 'cyan' },
+        { port: 443, protocol: 'HTTPS', label: 'Servidor Web Segur', transport: 'TCP', description: 'Serveix pàgines web xifrades amb TLS.', tone: 'emerald' },
+        { port: 53, protocol: 'DNS', label: 'Servidor DNS', transport: 'TCP/UDP', description: 'Resol noms de domini a adreces IP.', tone: 'violet' },
+        { port: 22, protocol: 'SSH', label: 'Consola Remota SSH', transport: 'TCP', description: 'Accés remot segur per terminal.', tone: 'orange' },
+        { port: 25, protocol: 'SMTP', label: 'Servidor de Correu', transport: 'TCP', description: 'Rep i envia correus electrònics.', tone: 'amber' },
+        { port: 21, protocol: 'FTP', label: 'Servidor FTP', transport: 'TCP', description: 'Canal de control per transferir fitxers.', tone: 'sky' },
+        { port: 67, protocol: 'DHCP', label: 'Servidor DHCP', transport: 'UDP', description: 'Assigna configuració IP automàtica.', tone: 'fuchsia' },
+      ];
+
+      const PORT_PACKETS = [
+        { id: 'pkt-1', port: 80, protocol: 'HTTP', sourceIp: '192.168.1.24', destIp: '10.0.0.5', payload: 'GET /practica.html', hint: 'Petició web sense xifrar' },
+        { id: 'pkt-2', port: 443, protocol: 'HTTPS', sourceIp: '192.168.1.18', destIp: '10.0.0.5', payload: 'TLS ClientHello', hint: 'Web segura amb certificat xifrat' },
+        { id: 'pkt-3', port: 53, protocol: 'DNS', sourceIp: '192.168.1.30', destIp: '10.0.0.5', payload: 'A? institut.cat', hint: 'Traducció de domini a IP' },
+        { id: 'pkt-4', port: 22, protocol: 'SSH', sourceIp: '192.168.1.12', destIp: '10.0.0.5', payload: 'SSH-2.0-OpenSSH', hint: 'Connexió segura per terminal' },
+        { id: 'pkt-5', port: 25, protocol: 'SMTP', sourceIp: '192.168.1.45', destIp: '10.0.0.5', payload: 'MAIL FROM: info@smx.cat', hint: 'Enviament de correu electrònic' },
+        { id: 'pkt-6', port: 21, protocol: 'FTP', sourceIp: '192.168.1.15', destIp: '10.0.0.5', payload: 'USER alumne_smx', hint: 'Control de transferència de fitxers' },
+        { id: 'pkt-7', port: 67, protocol: 'DHCP', sourceIp: '0.0.0.0', destIp: '255.255.255.255', payload: 'DHCPDISCOVER', hint: 'Un equip nou demana adreça IP' },
+      ];
+
+      const DRAG_ITEMS = [
+        { id: 'd-http', label: 'HTTP (80)', kind: 'protocol', detail: 'Web', correctLayer: 'aplicacio' },
+        { id: 'd-dns', label: 'DNS (53)', kind: 'protocol', detail: 'Dominis', correctLayer: 'aplicacio' },
+        { id: 'd-ssh', label: 'SSH (22)', kind: 'protocol', detail: 'Terminal segur', correctLayer: 'aplicacio' },
+        { id: 'd-dades', label: 'Dades', kind: 'pdu', detail: 'PDU', correctLayer: 'aplicacio' },
+        { id: 'd-tcp', label: 'TCP', kind: 'protocol', detail: 'Fiable', correctLayer: 'transport' },
+        { id: 'd-udp', label: 'UDP', kind: 'protocol', detail: 'Ràpid', correctLayer: 'transport' },
+        { id: 'd-segment', label: 'Segment', kind: 'pdu', detail: 'PDU', correctLayer: 'transport' },
+        { id: 'd-ip', label: 'IP (v4/v6)', kind: 'protocol', detail: 'Adreçament', correctLayer: 'internet' },
+        { id: 'd-icmp', label: 'ICMP', kind: 'protocol', detail: 'Ping/Errors', correctLayer: 'internet' },
+        { id: 'd-arp', label: 'ARP', kind: 'protocol', detail: 'IP → MAC', correctLayer: 'internet' },
+        { id: 'd-paquet', label: 'Paquet', kind: 'pdu', detail: 'PDU', correctLayer: 'internet' },
+        { id: 'd-ethernet', label: 'Ethernet', kind: 'protocol', detail: 'LAN cablejada', correctLayer: 'acces' },
+        { id: 'd-wifi', label: 'Wi-Fi (802.11)', kind: 'protocol', detail: 'Sense fil', correctLayer: 'acces' },
+        { id: 'd-trama', label: 'Trama', kind: 'pdu', detail: 'PDU', correctLayer: 'acces' },
+      ];
+
+      const QUIZ_QUESTIONS = [
+        {
+          id: 'q1',
+          category: 'Arquitectura',
+          question: 'Quantes capes té el model de referència TCP/IP clàssic i quin és el seu ordre de dalt a baix?',
+          options: [
+            '4 capes: Aplicació, Transport, Internet i Accés a la Xarxa.',
+            '4 capes: Física, Xarxa, Transport i Sessió.',
+            '7 capes: Aplicació, Presentació, Sessió, Transport, Xarxa, Enllaç i Física.',
+            '3 capes: Web, Router i Cable.',
+          ],
+          correctIndex: 0,
+          explanation: 'El model TCP/IP té 4 capes: Aplicació (la més propera a l’usuari), Transport, Internet i Accés a la Xarxa (la més propera al medi físic). El model de 7 capes és el model OSI.',
+        },
+        {
+          id: 'q2',
+          category: 'PDU',
+          question: 'Com s’anomena la unitat de dades (PDU) que treballa a la Capa d’Internet?',
+          options: ['Trama', 'Segment', 'Paquet', 'Bit'],
+          correctIndex: 2,
+          explanation: 'A la Capa d’Internet la PDU és el Paquet (inclou les adreces IP origen i destí). El Segment és propi de Transport (TCP), la Trama d’Accés a la Xarxa i el Bit del medi físic.',
+        },
+        {
+          id: 'q3',
+          category: 'Encapsulament',
+          question: 'Quan un ordinador envia un missatge cap a un servidor, quin és el procés correcte de baixada per la pila TCP/IP?',
+          options: [
+            'Dades → Trama → Paquet → Segment',
+            'Dades → Segment → Paquet → Trama',
+            'Trama → Paquet → Segment → Dades',
+            'Paquet → Dades → Trama → Segment',
+          ],
+          correctIndex: 1,
+          explanation: 'En encapsular (al client), cada capa afegeix la seva capçalera: les Dades passen a Segment (Transport), després a Paquet (Internet) i finalment a Trama (Accés a la Xarxa) abans d’enviar-se com a bits.',
+        },
+        {
+          id: 'q4',
+          category: 'TCP vs UDP',
+          question: 'Quins són els tres missatges que formen el Three-Way Handshake per establir una connexió TCP?',
+          options: ['HELLO, OK, START', 'REQ, ACK, FIN', 'SYN, SYN-ACK, ACK', 'PING, PONG, OPEN'],
+          correctIndex: 2,
+          explanation: 'Abans d’enviar dades, TCP sincronitza client i servidor amb tres passos: el client envia SYN, el servidor respon SYN-ACK i el client confirma amb ACK.',
+        },
+        {
+          id: 'q5',
+          category: 'TCP vs UDP',
+          question: 'Quin protocol de transport és més adequat per a una videotrucada o un videojoc en línia on la rapidesa importa més que recuperar un paquet perdut?',
+          options: ['TCP', 'UDP', 'ICMP', 'FTP'],
+          correctIndex: 1,
+          explanation: 'UDP no estableix connexió prèvia ni retransmet paquets perduts, cosa que minimitza la latència. En temps real val més perdre una petita mostra d’àudio o vídeo que congelar la trucada esperant una retransmissió.',
+        },
+        {
+          id: 'q6',
+          category: 'Ports',
+          question: 'Quin port TCP utilitza per defecte el protocol HTTPS per oferir navegació web segura i xifrada?',
+          options: ['Port 22', 'Port 53', 'Port 80', 'Port 443'],
+          correctIndex: 3,
+          explanation: 'HTTPS utilitza el port 443 (xifrat amb TLS/SSL). El port 80 és per a HTTP sense xifrar, el 53 per a DNS i el 22 per a SSH.',
+        },
+        {
+          id: 'q7',
+          category: 'Ports',
+          question: 'Si un tècnic de SMX necessita connectar-se remotament i de forma segura a la terminal d’un servidor Linux, quin protocol i port utilitzarà?',
+          options: ['FTP (port 21)', 'SSH (port 22)', 'SMTP (port 25)', 'DHCP (port 67)'],
+          correctIndex: 1,
+          explanation: 'SSH (Secure Shell) treballa al port 22 sobre TCP i xifra tota la sessió de terminal, evitant que contrasenyes o ordres viatgin en text pla.',
+        },
+        {
+          id: 'q8',
+          category: 'Capa d’Aplicació',
+          question: 'Quina és la funció principal del protocol DNS (port 53)?',
+          options: [
+            'Assignar automàticament una IP als dispositius de la LAN.',
+            'Traduir noms de domini (ex: google.com) a adreces IP.',
+            'Enviar correus electrònics entre servidors.',
+            'Comprovar si un servidor respon a un ping.',
+          ],
+          correctIndex: 1,
+          explanation: 'DNS (Domain Name System) actua com la guia telefònica d’Internet: tradueix noms fàcils de recordar a adreces IP numèriques que els routers entenen.',
+        },
+        {
+          id: 'q9',
+          category: 'Capa d’Internet',
+          question: 'Quan executes l’ordre "ping 8.8.8.8" a la consola per provar si tens connexió, quin protocol s’està utilitzant?',
+          options: ['ARP', 'DHCP', 'ICMP', 'SMTP'],
+          correctIndex: 2,
+          explanation: 'ICMP (Internet Control Message Protocol) serveix per enviar missatges de control i diagnòstic a la Capa d’Internet. L’ordre ping envia sol·licituds ICMP Echo Request i espera Echo Reply.',
+        },
+        {
+          id: 'q10',
+          category: 'Adreçament',
+          question: 'Quina diferència fonamental hi ha entre una adreça IP i una adreça MAC?',
+          options: [
+            'La MAC és lògica i canvia quan canvies de xarxa; la IP ve gravada a la targeta de xarxa.',
+            'La IP és lògica (Capa d’Internet) i serveix per encaminar entre xarxes; la MAC és física (Capa d’Accés a la Xarxa) i identifica la NIC a la xarxa local.',
+            'Totes dues funcionen exclusivament a la Capa d’Aplicació.',
+            'No hi ha cap diferència; són sinònims exactes.',
+          ],
+          correctIndex: 1,
+          explanation: 'L’adreça IP és lògica i jeràrquica per viatjar entre xarxes a través de routers. L’adreça MAC és física (48 bits) i identifica la targeta de xarxa dins la mateixa LAN. El protocol ARP fa el pont entre totes dues.',
+        },
+        {
+          id: 'q11',
+          category: 'Capa d’Aplicació',
+          question: 'Quin protocol treballa als ports UDP 67 i 68 per configurar automàticament la IP, la màscara i la porta d’enllaç d’un equip nou?',
+          options: ['FTP', 'DHCP', 'HTTP', 'ARP'],
+          correctIndex: 1,
+          explanation: 'DHCP (Dynamic Host Configuration Protocol) evita haver de posar la IP manualment a cada ordinador o mòbil. El servidor escolta al port UDP 67 i el client al port UDP 68.',
+        },
+        {
+          id: 'q12',
+          category: 'Encapsulament',
+          question: 'Quin protocol permet obtenir l’adreça MAC d’un dispositiu de la nostra xarxa local si només en coneixem la seva adreça IP?',
+          options: ['DNS', 'HTTP', 'ARP', 'UDP'],
+          correctIndex: 2,
+          explanation: 'ARP (Address Resolution Protocol) pregunta a tota la xarxa local (broadcast): "Qui té aquesta IP? Digues-me la teva MAC!" per poder completar la trama Ethernet o Wi-Fi.',
+        },
+      ];
+
+      const BADGES = [
+        { id: 'explorador_capes', title: 'Explorador/a de Capes', description: 'Has visitat les 4 capes del model TCP/IP i les seves PDUs.', requirement: 'Explora les 4 capes al Mòdul 1.', tone: 'cyan' },
+        { id: 'expert_encapsulament', title: 'Expert/a en Encapsulament', description: 'Has seguit el viatge complet d’un missatge de Client a Servidor.', requirement: 'Completa la simulació d’encapsulament.', tone: 'violet' },
+        { id: 'estratega_tcp_udp', title: 'Estratega TCP/UDP', description: 'Has comparat el handshake fiable de TCP amb la velocitat d’UDP.', requirement: 'Completa el comparador TCP vs. UDP.', tone: 'emerald' },
+        { id: 'mestre_ports', title: 'Mestre/a dels Ports', description: 'Has encaminat correctament els paquets cap al seu servei.', requirement: 'Classifica 5 paquets correctament al Router de Ports.', tone: 'orange' },
+        { id: 'arquitecte_pila', title: 'Arquitecte/a de la Pila', description: 'Has classificat protocols i unitats de dades a la seva capa.', requirement: 'Aconsegueix almenys un 75% a l’activitat Drag & Drop.', tone: 'sky' },
+        { id: 'graduat_tcpip', title: 'Graduat/da TCP/IP', description: 'Has completat el qüestionari final de 1r de SMX.', requirement: 'Respon les 12 preguntes del qüestionari.', tone: 'amber' },
+      ];
+
+      const NAV_ITEMS = [
+        { id: 'explorador', label: 'Explorador' },
+        { id: 'simulacions', label: 'Simulacions' },
+        { id: 'avaluacio', label: 'Avaluació' },
+        { id: 'insignies', label: 'Insígnies' },
+      ];
+
+      /* ============================
+         UTILITATS
+         ============================ */
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      const EPHEMERAL_MIN = 49152;
+      const EPHEMERAL_MAX = 65535;
+      function generateClientPort(destPort, avoidPort) {
+        if (destPort === 67) return 68;
+        let next = avoidPort || 0;
+        for (let i = 0; i < 6; i++) {
+          next = Math.floor(Math.random() * (EPHEMERAL_MAX - EPHEMERAL_MIN + 1)) + EPHEMERAL_MIN;
+          if (next !== avoidPort) break;
+        }
+        return next;
+      }
+
+      function initClientPorts() {
+        const map = {};
+        for (const pkt of PORT_PACKETS) map[pkt.id] = generateClientPort(pkt.port);
+        return map;
+      }
+
+      function shuffledDragItems(seed) {
+        const arr = DRAG_ITEMS.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = (i * 7 + seed * 13) % (i + 1);
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      /* ============================
+         ESTAT EN MEMÒRIA (Zero localStorage!)
+         ============================ */
+      const initialClientPorts = initClientPorts();
+      const state = {
+        isDark: true,
+        activeTab: 'explorador',
+        exploredLayers: ['aplicacio'],
+        unlockedBadges: [],
+        toastBadge: null,
+        toastTimer: null,
+
+        // Explorador
+        selectedLayerId: 'aplicacio',
+        selectedProtocolId: 'http',
+
+        // Simulacions
+        simTab: 'encapsulament',
+
+        // Encapsulament
+        encapPresetId: 'http-req',
+        encapStep: 0,
+        encapPlaying: false,
+        encapFast: false,
+        encapTimer: null,
+
+        // TCP vs UDP
+        tuSimLoss: true,
+        tuView: 'both',
+        tuStep: 0,
+        tuPlaying: false,
+        tuTimer: null,
+
+        // Router de ports
+        portMode: 'game',
+        portIdx: 0,
+        portPlaying: false,
+        portTimer: null,
+        portSelected: null,
+        portClientMap: initialClientPorts,
+        portRecent: [{
+          port: initialClientPorts[PORT_PACKETS[0].id],
+          destPort: PORT_PACKETS[0].port,
+          protocol: PORT_PACKETS[0].protocol,
+        }],
+        portFeedback: null,
+        portScore: 0,
+        portStreak: 0,
+        portMastered: [],
+
+        // Avaluació
+        assessTab: 'drag',
+        dragSeed: 1,
+        dragPlacements: {},
+        dragSelectedId: null,
+        dragDraggingId: null,
+        dragChecked: false,
+        dragResult: null,
+
+        quizIdx: 0,
+        quizAnswers: {},
+        quizShowSummaryBtn: false,
+        quizResult: null,
+      };
+
+      function clearAllTimers() {
+        if (state.encapTimer) { clearTimeout(state.encapTimer); state.encapTimer = null; }
+        if (state.tuTimer) { clearTimeout(state.tuTimer); state.tuTimer = null; }
+        if (state.portTimer) { clearTimeout(state.portTimer); state.portTimer = null; }
+      }
+
+      function unlockBadge(badgeId) {
+        if (state.unlockedBadges.includes(badgeId)) return;
+        state.unlockedBadges.push(badgeId);
+        const found = BADGES.find((b) => b.id === badgeId);
+        if (found) {
+          state.toastBadge = found;
+          if (state.toastTimer) clearTimeout(state.toastTimer);
+          state.toastTimer = setTimeout(() => {
+            state.toastBadge = null;
+            renderToast();
+          }, 4200);
+          renderToast();
+        }
+        renderChrome();
+      }
+
+      function exploreLayer(layerId) {
+        if (!state.exploredLayers.includes(layerId)) {
+          state.exploredLayers.push(layerId);
+          if (state.exploredLayers.length === LAYERS.length) {
+            unlockBadge('explorador_capes');
+          }
+        }
+      }
+
+      function pushRecentPort(srcPort, destPort, protocol) {
+        state.portRecent = [{ port: srcPort, destPort, protocol }, ...state.portRecent].slice(0, 4);
+      }
+
+      /* ============================
+         CAPÇALERA I TOAST
+         ============================ */
+      function renderChrome() {
+        const navDesktop = document.getElementById('navDesktop');
+        const navMobile = document.getElementById('navMobile');
+        const themeBtn = document.getElementById('themeBtn');
+        const badgesBtn = document.getElementById('badgesBtn');
+
+        navDesktop.innerHTML = NAV_ITEMS.map((item) =>
+          '<button type="button" class="nav-link ' + (state.activeTab === item.id ? 'active' : '') + '" data-nav="' + item.id + '">' + esc(item.label) + '</button>'
+        ).join('');
+
+        navMobile.innerHTML = NAV_ITEMS.map((item) =>
+          '<button type="button" class="nav-mobile-btn ' + (state.activeTab === item.id ? 'active' : '') + '" data-nav="' + item.id + '">' + esc(item.label) + '</button>'
+        ).join('');
+
+        themeBtn.setAttribute('aria-label', state.isDark ? 'Canviar a mode clar' : 'Canviar a mode fosc');
+        themeBtn.setAttribute('title', state.isDark ? 'Canviar a mode clar' : 'Canviar a mode fosc');
+        themeBtn.innerHTML = state.isDark
+          ? svgIcon(ICONS.sun, 'icon-sm c-amber') + '<span class="theme-label">Mode clar</span>'
+          : svgIcon(ICONS.moon, 'icon-sm') + '<span class="theme-label">Mode fosc</span>';
+
+        badgesBtn.innerHTML = svgIcon(ICONS.award, 'icon-sm c-amber') +
+          '<span class="mono">' + state.unlockedBadges.length + '/' + BADGES.length + '</span>';
+
+        document.querySelectorAll('[data-nav]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            clearAllTimers();
+            state.encapPlaying = false;
+            state.tuPlaying = false;
+            state.portPlaying = false;
+            state.activeTab = btn.getAttribute('data-nav');
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      function renderToast() {
+        const root = document.getElementById('toastRoot');
+        if (!state.toastBadge) { root.innerHTML = ''; return; }
+        const b = state.toastBadge;
+        root.innerHTML =
+          '<div class="toast tone-' + b.tone + '" role="status" aria-live="polite">' +
+            '<div class="icon-box icon-box-sm tone-' + b.tone + '">' + svgIcon(ICONS.award, 'icon-md') + '</div>' +
+            '<div style="flex:1;min-width:0">' +
+              '<div style="font-size:11px;font-weight:600" class="c-emerald">Insígnia desbloquejada!</div>' +
+              '<div style="font-size:14px;font-weight:700;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(b.title) + '</div>' +
+              '<p style="font-size:12px;color:var(--text-body);line-height:1.35;margin-top:2px">' + esc(b.description) + '</p>' +
+            '</div>' +
+            '<button type="button" id="closeToastBtn" aria-label="Tancar notificació" class="c-muted">' + svgIcon(ICONS.x) + '</button>' +
+          '</div>';
+        document.getElementById('closeToastBtn').addEventListener('click', () => {
+          if (state.toastTimer) clearTimeout(state.toastTimer);
+          state.toastBadge = null;
+          renderToast();
+        });
+      }
+
+      /* ============================
+         MÒDUL 1: EXPLORADOR DE 4 CAPES
+         ============================ */
+      function renderExplorer(main) {
+        const activeLayer = LAYERS.find((l) => l.id === state.selectedLayerId) || LAYERS[0];
+        const activeProto = activeLayer.protocols.find((p) => p.id === state.selectedProtocolId) || activeLayer.protocols[0];
+        const exploredPct = (state.exploredLayers.length / LAYERS.length) * 100;
+
+        main.innerHTML =
+          '<div class="stack-gap-lg anim-enter">' +
+            '<div class="section-head section-head-row">' +
+              '<div class="stack-gap-xs" style="max-width:42rem">' +
+                '<p class="section-kicker c-cyan">Mòdul 1 · Fonaments de la xarxa</p>' +
+                '<h1 class="section-title">Explorador de les 4 capes TCP/IP</h1>' +
+                '<p class="section-desc">Fes clic o passa el ratolí per cada capa de la pila per descobrir la seva funció, la unitat de dades (PDU), els protocols essencials i els ports més utilitzats a 1r de SMX.</p>' +
+              '</div>' +
+              '<div class="progress-box">' +
+                '<div class="progress-meta"><span>Capes explorades</span><span class="mono" style="font-weight:600;color:var(--text-main)">' + state.exploredLayers.length + ' / ' + LAYERS.length + '</span></div>' +
+                '<div class="progress-track"><div class="progress-fill grad-explorer" style="width:' + exploredPct + '%"></div></div>' +
+                '<p style="font-size:12px;margin-top:6px" class="c-muted">' +
+                  (state.exploredLayers.length === LAYERS.length
+                    ? 'Insígnia desbloquejada: Explorador/a de Capes'
+                    : 'Visita les 4 capes per desbloquejar la primera insígnia.') +
+                '</p>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="explorer-grid">' +
+              '<div class="stack-gap-sm">' +
+                '<div style="display:flex;justify-content:space-between;font-size:12px;padding:0 4px" class="c-muted"><span>Més propera a l’usuari</span><span class="mono">Capa 4 → 1</span></div>' +
+                '<div class="stack-gap-sm" role="tablist" aria-label="Capes del model TCP/IP">' +
+                  LAYERS.map((l) => {
+                    const sel = l.id === activeLayer.id;
+                    const exp = state.exploredLayers.includes(l.id);
+                    return '<button type="button" role="tab" aria-selected="' + sel + '" data-layer="' + l.id + '" class="layer-btn ' + (sel ? 'selected tone-' + l.tone : '') + '">' +
+                      '<div class="layer-btn-inner">' +
+                        '<div class="layer-btn-left">' +
+                          '<div class="icon-box ' + (sel ? 'tone-' + l.tone : '') + '">' + svgIcon(ICONS[l.icon], 'icon-md') + '</div>' +
+                          '<div style="min-width:0">' +
+                            '<div style="font-size:12px;display:flex;gap:6px;align-items:center" class="c-muted"><span class="mono" style="font-weight:600;color:var(--text-main)">Capa ' + l.order + '</span><span>·</span><span>PDU: ' + esc(l.pduShort) + '</span></div>' +
+                            '<h2 style="font-size:1.05rem;font-weight:600;margin-top:2px" class="' + (sel ? 'c-' + l.tone : 'c-main') + '">' + esc(l.name) + '</h2>' +
+                            '<p style="font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" class="c-muted">' + esc(l.protocols.map((p) => p.name).join(' · ')) + '</p>' +
+                          '</div>' +
+                        '</div>' +
+                        '<div style="flex-shrink:0;margin-top:4px">' +
+                          (exp ? svgIcon(ICONS.checkCircle, 'icon-md c-' + l.tone) : '<span style="font-size:12px" class="c-muted">Explora</span>') +
+                        '</div>' +
+                      '</div>' +
+                    '</button>';
+                  }).join('') +
+                '</div>' +
+                '<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 4px 0" class="c-muted"><span>Més propera al medi físic (cable / Wi-Fi)</span><span class="mono">Bits 0 / 1</span></div>' +
+              '</div>' +
+
+              '<div class="layer-detail-card b-' + activeLayer.tone + ' stack-gap anim-enter">' +
+                '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--border-main);padding-bottom:1.25rem">' +
+                  '<div class="stack-gap-xs">' +
+                    '<div style="font-size:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center" class="c-muted">' +
+                      '<span class="mono c-' + activeLayer.tone + '" style="font-weight:600">Capa ' + activeLayer.order + ' de 4</span><span>·</span><span>Equivalència OSI: ' + esc(activeLayer.osiEquivalent) + '</span>' +
+                    '</div>' +
+                    '<h2 style="font-size:1.45rem;font-weight:700;display:flex;align-items:center;gap:10px" class="c-main">' +
+                      svgIcon(ICONS[activeLayer.icon], 'icon-lg c-' + activeLayer.tone) + esc(activeLayer.name) +
+                    '</h2>' +
+                  '</div>' +
+                  '<div class="subcard" style="padding:0.5rem 0.875rem;flex-shrink:0">' +
+                    '<div style="font-size:12px" class="c-muted">Unitat de dades (PDU)</div>' +
+                    '<div class="mono c-' + activeLayer.tone + '" style="font-size:0.875rem;font-weight:600">' + esc(activeLayer.pdu) + '</div>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="stack-gap-sm">' +
+                  '<p style="font-size:0.95rem;line-height:1.65" class="c-body">' + esc(activeLayer.mainFunction) + '</p>' +
+                  '<div class="two-col-sm">' +
+                    '<div class="subcard"><div style="font-size:12px;font-weight:600;margin-bottom:4px" class="c-muted">Analogia ràpida</div><p style="font-size:0.875rem;line-height:1.55" class="c-body">' + esc(activeLayer.analogy) + '</p></div>' +
+                    '<div class="subcard"><div style="font-size:12px;font-weight:600;margin-bottom:4px" class="c-muted">Adreçament clau</div><p style="font-size:0.875rem;line-height:1.55" class="c-body">' + esc(activeLayer.addressing) + '</p></div>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="stack-gap-xs">' +
+                  '<div style="display:flex;justify-content:space-between;font-size:12px" class="c-muted"><span style="font-weight:600;color:var(--text-body)">Camps principals de la capçalera</span><span>Esquema simplificat</span></div>' +
+                  '<div class="header-fields-grid">' +
+                    activeLayer.headerFields.map((f) => '<div class="field-chip mono tone-' + activeLayer.tone + '">' + esc(f) + '</div>').join('') +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="stack-gap-sm">' +
+                  '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">' +
+                    '<h3 style="font-size:0.9rem;font-weight:600" class="c-main">Protocols principals i ports comuns</h3>' +
+                    '<span style="font-size:12px" class="c-muted">Clica un protocol per veure’n el detall</span>' +
+                  '</div>' +
+                  '<div class="proto-list">' +
+                    activeLayer.protocols.map((p) => {
+                      const pAct = p.id === activeProto.id;
+                      return '<button type="button" class="proto-btn ' + (pAct ? 'tone-' + activeLayer.tone : '') + '" data-proto="' + p.id + '">' +
+                        '<strong>' + esc(p.name) + '</strong>' + (p.port ? ' <span class="mono" style="font-size:12px;opacity:0.8">(' + esc(p.port) + ')</span>' : '') +
+                      '</button>';
+                    }).join('') +
+                  '</div>' +
+                  '<div class="subcard anim-enter" style="display:flex;flex-direction:column;gap:6px">' +
+                    '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:0.9rem;font-weight:600" class="c-main">' +
+                      svgIcon(ICONS.cpu, 'c-' + activeLayer.tone) +
+                      '<span>' + esc(activeProto.name) + '</span>' +
+                      (activeProto.port ? '<span class="c-muted">·</span><span class="mono c-' + activeLayer.tone + '" style="font-size:12px">Port ' + esc(activeProto.port) + '</span>' : '') +
+                      (activeProto.transport && activeProto.transport !== 'Cap' ? '<span class="c-muted">·</span><span class="mono c-muted" style="font-size:12px">' + esc(activeProto.transport) + '</span>' : '') +
+                    '</div>' +
+                    '<p style="font-size:0.875rem;line-height:1.55" class="c-body">' + esc(activeProto.summary) + '</p>' +
+                    '<p style="font-size:12px" class="c-muted">Exemple pràctic: <span class="mono c-main">' + esc(activeProto.example) + '</span></p>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="subcard" style="display:flex;align-items:flex-start;gap:12px">' +
+                  svgIcon(ICONS.lightbulb, 'icon-md c-amber') +
+                  '<div style="font-size:0.875rem"><div style="font-weight:600;margin-bottom:2px" class="c-main">Consell de laboratori SMX</div><p style="line-height:1.55" class="c-body">' + esc(activeLayer.smxTip) + '</p></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card stack-gap">' +
+              '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">' +
+                '<div class="stack-gap-xs">' +
+                  '<h3 style="font-size:1rem;font-weight:600;display:flex;align-items:center;gap:8px" class="c-main">' + svgIcon(ICONS.layers, 'c-cyan') + 'Com s’encaixen les unitats de dades (PDUs)?</h3>' +
+                  '<p style="font-size:0.875rem" class="c-muted">Cada capa afegeix la seva pròpia capçalera davant de la informació de la capa superior.</p>' +
+                '</div>' +
+                '<button type="button" id="goSimBtn" class="btn btn-cyan">Veure-ho animat al laboratori ' + svgIcon(ICONS.arrowRight) + '</button>' +
+              '</div>' +
+              '<div class="pdu-scroll">' +
+                '<div class="pdu-nested">' +
+                  '<div class="pdu-link">' +
+                    '<div class="pdu-tag mono tone-orange" style="border:1px solid var(--orange-border)">Capçalera MAC</div>' +
+                    '<div class="pdu-inet">' +
+                      '<div class="pdu-tag mono tone-emerald" style="border:1px solid var(--emerald-border)">Capçalera IP</div>' +
+                      '<div class="pdu-trans">' +
+                        '<div class="pdu-tag mono tone-violet" style="border:1px solid var(--violet-border)">Capçalera TCP/UDP</div>' +
+                        '<div class="pdu-data mono">Dades d’aplicació</div>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="pdu-tag mono tone-orange" style="border:1px solid var(--orange-border)">FCS</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="pdu-labels">' +
+                  '<span class="c-orange">Trama (Accés a la Xarxa)</span>' +
+                  '<span class="c-emerald">Paquet (Internet)</span>' +
+                  '<span class="c-violet">Segment / Datagrama (Transport)</span>' +
+                  '<span class="c-cyan">Dades (Aplicació)</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        main.querySelectorAll('[data-layer]').forEach((btn) => {
+          const selectLayer = () => {
+            const id = btn.getAttribute('data-layer');
+            if (state.selectedLayerId === id) return;
+            state.selectedLayerId = id;
+            const lay = LAYERS.find((x) => x.id === id);
+            state.selectedProtocolId = lay.protocols[0].id;
+            exploreLayer(id);
+            renderExplorer(main);
+          };
+          btn.addEventListener('click', selectLayer);
+          btn.addEventListener('mouseenter', () => {
+            if (window.matchMedia('(hover: hover)').matches) selectLayer();
+          });
+        });
+
+        main.querySelectorAll('[data-proto]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedProtocolId = btn.getAttribute('data-proto');
+            renderExplorer(main);
+          });
+        });
+
+        document.getElementById('goSimBtn').addEventListener('click', () => {
+          state.activeTab = 'simulacions';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      /* ============================
+         MÒDUL 2: SIMULACIONS
+         ============================ */
+      function renderSimulations(main) {
+        const tabs = [
+          { id: 'encapsulament', label: 'Encapsulament', subtitle: 'Client → Servidor', icon: 'layers', badge: 'expert_encapsulament' },
+          { id: 'tcp-udp', label: 'TCP vs. UDP', subtitle: 'Handshake i pèrdues', icon: 'arrowLR', badge: 'estratega_tcp_udp' },
+          { id: 'ports', label: 'Router de Ports', subtitle: 'Mini-joc interactiu', icon: 'router', badge: 'mestre_ports' },
+        ];
+
+        main.innerHTML =
+          '<div class="stack-gap anim-enter">' +
+            '<div class="section-head">' +
+              '<div class="stack-gap-xs" style="max-width:42rem">' +
+                '<p class="section-kicker c-violet">Mòdul 2 · Pràctica visual</p>' +
+                '<h1 class="section-title">Laboratori de simulacions i animacions</h1>' +
+                '<p class="section-desc">Experimenta pas a pas amb les tres simulacions per entendre com viatgen realment les dades per una xarxa TCP/IP.</p>' +
+              '</div>' +
+              '<div class="subtabs-3">' +
+                tabs.map((t) => {
+                  const act = state.simTab === t.id;
+                  const done = state.unlockedBadges.includes(t.badge);
+                  return '<button type="button" class="subtab-btn ' + (act ? 'active-cyan' : '') + '" data-sim="' + t.id + '">' +
+                    '<div style="display:flex;align-items:center;gap:12px;min-width:0">' +
+                      '<div class="icon-box icon-box-sm ' + (act ? 'tone-cyan' : '') + '">' + svgIcon(ICONS[t.icon]) + '</div>' +
+                      '<div style="min-width:0"><div style="font-size:0.875rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(t.label) + '</div><div style="font-size:0.75rem" class="c-muted">' + esc(t.subtitle) + '</div></div>' +
+                    '</div>' +
+                    (done ? svgIcon(ICONS.checkCircle, 'c-emerald') : '') +
+                  '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<div id="simBody"></div>' +
+          '</div>';
+
+        main.querySelectorAll('[data-sim]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            clearAllTimers();
+            state.encapPlaying = false;
+            state.tuPlaying = false;
+            state.portPlaying = false;
+            state.simTab = btn.getAttribute('data-sim');
+            renderSimulations(main);
+          });
+        });
+
+        const simBody = document.getElementById('simBody');
+        if (state.simTab === 'encapsulament') renderEncapsulation(simBody);
+        else if (state.simTab === 'tcp-udp') renderTcpUdp(simBody);
+        else renderPorts(simBody);
+      }
+
+      /* --- Simulació 1: Encapsulament --- */
+      function scheduleEncapTick() {
+        if (state.encapTimer) clearTimeout(state.encapTimer);
+        if (!state.encapPlaying) return;
+        state.encapTimer = setTimeout(() => {
+          if (state.encapStep < ENCAP_STEPS.length - 1) {
+            state.encapStep++;
+            if (state.encapStep === ENCAP_STEPS.length - 1) unlockBadge('expert_encapsulament');
+          } else {
+            state.encapPlaying = false;
+          }
+          const el = document.getElementById('simBody');
+          if (el && state.activeTab === 'simulacions' && state.simTab === 'encapsulament') {
+            renderEncapsulation(el);
+          }
+        }, state.encapFast ? 1150 : 2100);
+      }
+
+      function renderEncapsulation(container) {
+        const preset = ENCAPSULATION_PRESETS.find((p) => p.id === state.encapPresetId) || ENCAPSULATION_PRESETS[0];
+        const cur = ENCAP_STEPS[state.encapStep];
+        if (state.encapStep === ENCAP_STEPS.length - 1) unlockBadge('expert_encapsulament');
+
+        const curOrder = STACK_LAYERS.findIndex((l) => l.id === cur.layer);
+
+        const clientRows = STACK_LAYERS.map((l, idx) => {
+          const active = cur.side === 'client' && cur.layer === l.id;
+          const passed = cur.side === 'wire' || cur.side === 'server' || cur.side === 'done' || (cur.side === 'client' && idx < curOrder);
+          return '<div class="stack-row ' + (active ? 'active tone-' + l.tone : passed ? 'passed' : 'waiting') + '">' +
+            '<span style="font-size:0.875rem;font-weight:600">' + esc(l.label) + '</span>' +
+            '<span class="mono" style="font-size:12px">' + (active ? 'Encapsulant…' : passed ? 'Fet' : 'En espera') + '</span>' +
+          '</div>';
+        }).join('');
+
+        const serverRows = STACK_LAYERS.map((l, idx) => {
+          const active = (cur.side === 'server' || cur.side === 'done') && cur.layer === l.id;
+          const passed = cur.side === 'done' || (cur.side === 'server' && idx > curOrder);
+          const status = cur.side === 'done' && l.id === 'aplicacio'
+            ? esc(preset.serverService.split(' ')[0] + ' OK')
+            : active ? 'Desencapsulant…' : passed ? 'Fet' : 'En espera';
+          return '<div class="stack-row ' + (active ? 'active tone-' + l.tone : passed ? 'passed' : 'waiting') + '">' +
+            '<span style="font-size:0.875rem;font-weight:600">' + esc(l.label) + '</span>' +
+            '<span class="mono" style="font-size:12px">' + status + '</span>' +
+          '</div>';
+        }).join('');
+
+        const centerVisual = cur.showBits
+          ? '<div class="bits-box"><div class="bits-stream mono">01001101 01101001 01110011 01110011 00101101 01010100</div><div style="margin-top:8px;font-size:12px" class="c-body">Viatjant pel medi físic cap al servidor…</div></div>'
+          : '<div class="encap-shell ' + (cur.showLink ? 'encap-shell-link' : '') + '">' +
+              (cur.showLink ? '<div class="mono c-orange" style="display:flex;justify-content:space-between;font-size:11px;padding:0 4px 6px"><span>MAC ' + esc(preset.clientMac.slice(0, 8)) + ' → ' + esc(preset.routerMac.slice(0, 8)) + '</span><span>FCS</span></div>' : '') +
+              '<div class="encap-shell-inner ' + (cur.showInternet ? 'encap-shell-inet' : '') + '">' +
+                (cur.showInternet ? '<div class="mono c-emerald" style="font-size:11px;padding:0 4px 6px">IP ' + esc(preset.clientIp) + ' → ' + esc(preset.serverIp) + '</div>' : '') +
+                '<div class="encap-shell-inner ' + (cur.showTransport ? 'encap-shell-trans' : '') + '">' +
+                  (cur.showTransport ? '<div class="mono c-violet" style="font-size:11px;padding:0 4px 6px">' + esc(preset.transportType) + ' :' + preset.clientPort + ' → :' + preset.port + '</div>' : '') +
+                  '<div class="encap-payload"><div style="font-size:11px;font-weight:600" class="c-cyan">Dades (' + esc(preset.protocol) + ')</div><div class="mono c-main" style="font-size:0.875rem;font-weight:700;margin-top:2px;word-break:break-all">' + esc(preset.payload) + '</div></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+        container.innerHTML =
+          '<div class="stack-gap anim-enter">' +
+            '<div class="card stack-gap-sm">' +
+              '<div class="ctrl-top">' +
+                '<div class="stack-gap-xs"><h2 style="font-size:1.25rem;font-weight:700" class="c-main">Simulador d’encapsulament i desencapsulament</h2><p style="font-size:0.875rem" class="c-muted">Tria un tipus de missatge i prem Enviar missatge o avança pas a pas per veure com s’afegeixen i es retiren les capçaleres.</p></div>' +
+                '<div class="ctrl-group">' +
+                  ENCAPSULATION_PRESETS.map((p) =>
+                    '<button type="button" class="btn btn-sm ' + (p.id === preset.id ? 'tone-cyan' : 'btn-ghost-border') + '" data-preset="' + p.id + '" style="' + (p.id === preset.id ? 'border:1px solid var(--cyan-border)' : '') + '">' + esc(p.label) + '</button>'
+                  ).join('') +
+                '</div>' +
+              '</div>' +
+              '<div class="ctrl-bar">' +
+                '<div class="ctrl-group">' +
+                  '<button type="button" class="btn btn-cyan" id="encapSend">' + svgIcon(ICONS.send) + 'Enviar missatge</button>' +
+                  '<button type="button" class="btn btn-secondary" id="encapPlay">' + (state.encapPlaying ? svgIcon(ICONS.pause) + 'Pausa' : svgIcon(ICONS.play) + 'Play') + '</button>' +
+                  '<button type="button" class="btn btn-outline" id="encapPrev"' + (state.encapStep === 0 ? ' disabled' : '') + '>' + svgIcon(ICONS.chevLeft) + 'Enrere</button>' +
+                  '<button type="button" class="btn btn-outline" id="encapNext"' + (state.encapStep === ENCAP_STEPS.length - 1 ? ' disabled' : '') + '>Pas a pas ' + svgIcon(ICONS.chevRight) + '</button>' +
+                  '<button type="button" class="btn btn-ghost-border" id="encapReset">' + svgIcon(ICONS.reset) + 'Reiniciar</button>' +
+                '</div>' +
+                '<div class="ctrl-group" style="font-size:12px">' +
+                  '<button type="button" class="btn btn-sm ' + (state.encapFast ? 'btn-violet-soft' : 'btn-outline') + '" id="encapSpeed">Velocitat: ' + (state.encapFast ? 'Ràpida' : 'Normal') + '</button>' +
+                  '<span class="mono c-muted">Pas ' + (state.encapStep + 1) + ' / ' + ENCAP_STEPS.length + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="encap-grid">' +
+              '<div class="card stack-gap-sm">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-main);padding-bottom:12px">' +
+                  '<div style="display:flex;align-items:center;gap:10px">' + svgIcon(ICONS.monitor, 'icon-md c-cyan') + '<div><div style="font-size:0.875rem;font-weight:600" class="c-main">Client (Emissor)</div><div class="mono c-muted" style="font-size:12px">' + esc(preset.clientIp) + '</div></div></div>' +
+                  '<span class="mono c-muted" style="font-size:12px">↓ Baixa</span>' +
+                '</div>' +
+                '<div class="stack-gap-sm">' + clientRows + '</div>' +
+              '</div>' +
+
+              '<div class="card" style="background:var(--bg-surface-alt);display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem">' +
+                '<div class="stack-gap-xs">' +
+                  '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px" class="mono"><span class="c-cyan" style="font-weight:600">' + esc(cur.actionTag) + '</span><span class="c-muted">PDU: ' + esc(cur.pduName) + '</span></div>' +
+                  '<h3 style="font-size:1.1rem;font-weight:700" class="c-main">' + esc(cur.title) + '</h3>' +
+                  '<p style="font-size:0.875rem;line-height:1.55" class="c-body">' + esc(cur.description) + '</p>' +
+                '</div>' +
+                '<div class="stack-gap-xs">' +
+                  '<div style="text-align:center;font-size:12px;font-weight:500" class="c-muted">Estructura actual del missatge</div>' +
+                  centerVisual +
+                '</div>' +
+                '<div class="stack-gap-xs">' +
+                  '<div class="step-dots">' +
+                    ENCAP_STEPS.map((s) => '<button type="button" class="step-dot ' + (s.index === state.encapStep ? 'active' : s.index < state.encapStep ? 'done' : '') + '" data-estep="' + s.index + '" aria-label="Anar al pas ' + (s.index + 1) + '"></button>').join('') +
+                  '</div>' +
+                  '<div style="display:flex;justify-content:space-between;font-size:11px" class="c-muted"><span>Encapsulament</span><span>Xarxa</span><span>Desencapsulament</span></div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="card stack-gap-sm">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-main);padding-bottom:12px">' +
+                  '<div style="display:flex;align-items:center;gap:10px">' + svgIcon(ICONS.server, 'icon-md c-emerald') + '<div><div style="font-size:0.875rem;font-weight:600" class="c-main">Servidor (Receptor)</div><div class="mono c-muted" style="font-size:12px">' + esc(preset.serverIp) + '</div></div></div>' +
+                  '<span class="mono c-muted" style="font-size:12px">↑ Puja</span>' +
+                '</div>' +
+                '<div class="stack-gap-sm">' + serverRows + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            (state.encapStep === ENCAP_STEPS.length - 1
+              ? '<div class="alert alert-ok" style="justify-content:space-between;align-items:center;flex-wrap:wrap">' +
+                  '<div><strong>Viatge completat!</strong> El servidor (' + esc(preset.serverService) + ') ha rebut <span class="mono">' + esc(preset.payload) + '</span> intacte després de desencapsular totes les capes.</div>' +
+                  '<button type="button" class="btn btn-sm btn-emerald" id="encapRepeat">Repetir simulació</button>' +
+                '</div>'
+              : '') +
+          '</div>';
+
+        container.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => {
+          state.encapPresetId = b.getAttribute('data-preset');
+          state.encapPlaying = false;
+          state.encapStep = 0;
+          clearAllTimers();
+          renderEncapsulation(container);
+        }));
+        container.querySelectorAll('[data-estep]').forEach((b) => b.addEventListener('click', () => {
+          state.encapPlaying = false;
+          state.encapStep = Number(b.getAttribute('data-estep'));
+          clearAllTimers();
+          renderEncapsulation(container);
+        }));
+        document.getElementById('encapSend').addEventListener('click', () => {
+          state.encapStep = 0; state.encapPlaying = true; renderEncapsulation(container);
+        });
+        document.getElementById('encapPlay').addEventListener('click', () => {
+          if (state.encapStep === ENCAP_STEPS.length - 1) { state.encapStep = 0; state.encapPlaying = true; }
+          else state.encapPlaying = !state.encapPlaying;
+          if (!state.encapPlaying) clearAllTimers();
+          renderEncapsulation(container);
+        });
+        document.getElementById('encapPrev').addEventListener('click', () => {
+          state.encapPlaying = false; clearAllTimers(); state.encapStep = Math.max(0, state.encapStep - 1); renderEncapsulation(container);
+        });
+        document.getElementById('encapNext').addEventListener('click', () => {
+          state.encapPlaying = false; clearAllTimers(); state.encapStep = Math.min(ENCAP_STEPS.length - 1, state.encapStep + 1); renderEncapsulation(container);
+        });
+        document.getElementById('encapReset').addEventListener('click', () => {
+          state.encapPlaying = false; clearAllTimers(); state.encapStep = 0; renderEncapsulation(container);
+        });
+        document.getElementById('encapSpeed').addEventListener('click', () => {
+          state.encapFast = !state.encapFast; renderEncapsulation(container);
+        });
+        const rep = document.getElementById('encapRepeat');
+        if (rep) rep.addEventListener('click', () => {
+          state.encapStep = 0; state.encapPlaying = true; renderEncapsulation(container);
+        });
+
+        scheduleEncapTick();
+      }
+
+      /* --- Simulació 2: TCP vs UDP (Diagrama de seqüència complet 3-way handshake) --- */
+      function buildTcpEvents(simLoss) {
+        const hs = [
+          { y: 78, endY: 112, direction: 'right', color: 'red', arrowLabel: 'SYN', leftLines: ["Envia 'SYN'", '(seq = m)'], rightLines: ["Rep 'SYN'", '(seq = m)'] },
+          { y: 158, endY: 194, direction: 'left', color: 'blue', arrowLabel: 'SYN + ACK', leftLines: ["Rep 'SYN'", '(seq = n)', "Rep 'ACK'", '(ack = m+1)'], rightLines: ["Envia 'SYN'", '(seq = n)', "Envia 'ACK'", '(ack = m+1)'] },
+          { y: 248, endY: 282, direction: 'right', color: 'green', arrowLabel: 'ACK', leftLines: ["Envia 'ACK'", '(ack = n+1)'], rightLines: ["Rep 'ACK'", '(ack = n+1)'] },
+        ];
+        if (simLoss) {
+          return hs.concat([
+            { y: 342, endY: 368, direction: 'right', color: 'violet', arrowLabel: 'SEG #1', leftLines: ['Envia SEG #1'], rightLines: ['Rep SEG #1', 'ACK'] },
+            { y: 398, endY: 422, direction: 'lost', color: 'red', arrowLabel: 'SEG #2 (perdut)', leftLines: ['Envia SEG #2'], rightLines: ['No arriba', '(Timeout)'] },
+            { y: 454, endY: 480, direction: 'right', color: 'amber', arrowLabel: 'SEG #2 (reenviat)', leftLines: ['Retransmet', 'SEG #2'], rightLines: ['Rep SEG #2', 'ACK'] },
+            { y: 510, endY: 536, direction: 'right', color: 'green', arrowLabel: 'SEG #3 · Fi', leftLines: ['Envia SEG #3'], rightLines: ['Rep SEG #3', 'Ordre: 1,2,3'] },
+          ]);
+        }
+        return hs.concat([
+          { y: 348, endY: 378, direction: 'right', color: 'violet', arrowLabel: 'SEG #1, #2, #3', leftLines: ['Envia segments', '#1, #2 i #3'], rightLines: ['Rep tots', 'en ordre (ACK)'] },
+        ]);
+      }
+
+      function buildUdpEvents(simLoss) {
+        if (simLoss) {
+          return [
+            { y: 92, endY: 120, direction: 'right', color: 'green', arrowLabel: 'DAT #1', leftLines: ['Envia DAT #1', '(sense SYN)'], rightLines: ['Rep DAT #1'] },
+            { y: 162, endY: 190, direction: 'lost', color: 'red', arrowLabel: 'DAT #2 (perdut)', leftLines: ['Envia DAT #2'], rightLines: ['No es recupera'] },
+            { y: 232, endY: 260, direction: 'right', color: 'green', arrowLabel: 'DAT #3', leftLines: ['Envia DAT #3', '(no espera)'], rightLines: ['Rep DAT #3'] },
+            { y: 302, endY: 330, direction: 'right', color: 'green', arrowLabel: 'DAT #4', leftLines: ['Envia DAT #4'], rightLines: ['Rep DAT #4', 'Ordre: 1,3,4'] },
+          ];
+        }
+        return [
+          { y: 96, endY: 126, direction: 'right', color: 'green', arrowLabel: 'DAT #1', leftLines: ['Envia DAT #1', '(sense SYN)'], rightLines: ['Rep DAT #1'] },
+          { y: 176, endY: 206, direction: 'right', color: 'green', arrowLabel: 'DAT #2', leftLines: ['Envia DAT #2'], rightLines: ['Rep DAT #2'] },
+          { y: 256, endY: 286, direction: 'right', color: 'green', arrowLabel: 'DAT #3', leftLines: ['Envia DAT #3'], rightLines: ['Rep DAT #3', 'Ordre: 1,2,3'] },
+        ];
+      }
+
+      function buildTcpUdpSteps(simLoss) {
+        if (simLoss) {
+          return [
+            { tv: 1, uv: 1, tcp: { label: 'Negociació 1/3 · SYN', detail: "El client envia 'SYN' amb el seu número de seqüència inicial (seq = m).", sent: 0, recv: 0, ret: 0, status: 'Handshake', order: '—' }, udp: { label: 'Enviament immediat · DAT #1', detail: 'Sense connexió prèvia! UDP envia el primer datagrama directament.', sent: 1, recv: 1, lost: 0, status: 'Enviant', order: '1' } },
+            { tv: 2, uv: 2, tcp: { label: 'Negociació 2/3 · SYN + ACK', detail: "El servidor rep 'SYN' (seq = m) i respon amb 'SYN' (seq = n) i 'ACK' (ack = m+1).", sent: 0, recv: 0, ret: 0, status: 'Handshake', order: '—' }, udp: { label: 'Pèrdua a la xarxa · DAT #2', detail: 'El datagrama es perd en ruta. UDP no se n’assabenta i no el reenviarà.', sent: 2, recv: 1, lost: 1, status: 'Pèrdua', order: '1' } },
+            { tv: 3, uv: 3, tcp: { label: 'Negociació 3/3 · ACK', detail: "El client rep SYN+ACK i confirma amb 'ACK' (ack = n+1). Connexió establerta!", sent: 0, recv: 0, ret: 0, status: 'Handshake', order: '—' }, udp: { label: 'Continua sense esperar · DAT #3', detail: 'UDP segueix enviant dades noves sense frenar la velocitat.', sent: 3, recv: 2, lost: 1, status: 'Enviant', order: '1, 3' } },
+            { tv: 4, uv: 4, tcp: { label: 'Enviament · SEG #1', detail: 'Amb la negociació completada, arriba el primer segment numerat.', sent: 1, recv: 1, ret: 0, status: 'Enviant', order: '1' }, udp: { label: 'Enviament · DAT #4', detail: 'El quart datagrama arriba ràpidament. No hi ha confirmacions.', sent: 4, recv: 3, lost: 1, status: 'Enviant', order: '1, 3, 4' } },
+            { tv: 5, uv: 4, tcp: { label: 'Pèrdua simulada · SEG #2', detail: 'El segment #2 es perd! Com que no arriba cap ACK, expira el temporitzador.', sent: 2, recv: 1, ret: 0, status: 'Pèrdua', order: '1' }, udp: { label: 'Flux completat amb buit', detail: 'UDP ha acabat molt ràpid, però el DAT #2 mai es recupera.', sent: 4, recv: 3, lost: 1, status: 'Complet', order: '1, 3, 4' } },
+            { tv: 6, uv: 4, tcp: { label: 'Retransmissió automàtica · SEG #2', detail: 'TCP detecta que falta l’ACK i reenvia automàticament el segment #2!', sent: 3, recv: 2, ret: 1, status: 'Retransmissió', order: '1, 2' }, udp: { label: 'En espera (sense recuperació)', detail: 'Ideal per a videotrucades o jocs: millor un petit tall que un retard gran.', sent: 4, recv: 3, lost: 1, status: 'Complet', order: '1, 3, 4' } },
+            { tv: 7, uv: 4, tcp: { label: 'Enviament · SEG #3 + Completat', detail: 'Arriba el segment #3. Totes les dades estan completes i en ordre exacte!', sent: 4, recv: 3, ret: 1, status: 'Complet', order: '1, 2, 3' }, udp: { label: 'Comparació finalitzada', detail: 'Resultat: 3 de 4 datagrames rebuts amb màxima rapidesa.', sent: 4, recv: 3, lost: 1, status: 'Complet', order: '1, 3, 4' } },
+          ];
+        }
+        return [
+          { tv: 1, uv: 1, tcp: { label: 'Negociació 1/3 · SYN', detail: "El client envia 'SYN' (seq = m) per obrir la sessió TCP.", sent: 0, recv: 0, ret: 0, status: 'Handshake', order: '—' }, udp: { label: 'Enviament immediat · DAT #1', detail: 'UDP no fa handshake: envia directament.', sent: 1, recv: 1, lost: 0, status: 'Enviant', order: '1' } },
+          { tv: 2, uv: 2, tcp: { label: 'Negociació 2/3 · SYN + ACK', detail: "El servidor envia 'SYN' (seq = n) i 'ACK' (ack = m+1).", sent: 0, recv: 0, ret: 0, status: 'Handshake', order: '—' }, udp: { label: 'Enviament · DAT #2', detail: 'Segon datagrama enviat sense esperar ACK.', sent: 2, recv: 2, lost: 0, status: 'Enviant', order: '1, 2' } },
+          { tv: 3, uv: 3, tcp: { label: 'Negociació 3/3 · ACK', detail: "El client envia 'ACK' (ack = n+1). Connexió establerta!", sent: 0, recv: 0, ret: 0, status: 'Handshake', order: '—' }, udp: { label: 'Enviament · DAT #3', detail: 'Tercer datagrama enviat amb sobrecàrrega mínima.', sent: 3, recv: 3, lost: 0, status: 'Enviant', order: '1, 2, 3' } },
+          { tv: 4, uv: 3, tcp: { label: 'Enviament · SEG #1, #2 i #3', detail: 'Tots els segments arriben i reben confirmació ACK en ordre.', sent: 3, recv: 3, ret: 0, status: 'Complet', order: '1, 2, 3' }, udp: { label: 'Flux finalitzat', detail: 'Sense pèrdues en aquest enviament, UDP ha acabat abans que TCP.', sent: 3, recv: 3, lost: 0, status: 'Complet', order: '1, 2, 3' } },
+        ];
+      }
+
+      function buildSequenceSvg(events, visibleCount, height, prefix, isTcp) {
+        const colors = ['red', 'blue', 'green', 'violet', 'amber'];
+        const defs = '<defs>' + colors.map((c) =>
+          '<marker id="' + prefix + '-arr-' + c + '" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">' +
+          '<path d="M0,1 L7,4 L0,7" fill="none" class="seq-c-' + c + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>'
+        ).join('') + '</defs>';
+
+        const separator = isTcp
+          ? '<line x1="28" y1="312" x2="512" y2="312" class="seq-c-green" stroke-dasharray="5 4" stroke-width="1.2" opacity="' + (visibleCount >= 3 ? '0.65' : '0.25') + '"/>' +
+            '<rect x="166" y="301" width="208" height="20" rx="4" class="seq-sep-bg"/>' +
+            '<text x="270" y="315" text-anchor="middle" style="font-size:11px;font-weight:600" class="' + (visibleCount >= 3 ? 'seq-t-green' : '') + '" opacity="' + (visibleCount >= 3 ? '1' : '0.45') + '">' +
+              (visibleCount >= 3 ? 'Connexió establerta · Dades' : 'Després del Handshake · Dades') +
+            '</text>'
+          : '<text x="270" y="66" text-anchor="middle" style="font-size:11px;font-weight:600" class="seq-t-green">Cap Handshake · Envia directament</text>';
+
+        const rows = events.map((ev, idx) => {
+          const vis = idx < visibleCount;
+          const act = idx === visibleCount - 1;
+          const midY = (ev.y + ev.endY) / 2;
+          const angle = ev.direction === 'left'
+            ? (Math.atan2(ev.y - ev.endY, 260) * 180) / Math.PI
+            : (Math.atan2(ev.endY - ev.y, 260) * 180) / Math.PI;
+          const leftY = ev.direction === 'left' ? ev.endY : ev.y;
+          const rightY = ev.direction === 'left' ? ev.y : ev.endY;
+
+          let line = '';
+          if (ev.direction === 'right') {
+            line = '<line x1="142" y1="' + ev.y + '" x2="396" y2="' + ev.endY + '" class="seq-c-' + ev.color + '" stroke-width="' + (act ? 3 : 2.2) + '" marker-end="url(#' + prefix + '-arr-' + ev.color + ')"/>';
+          } else if (ev.direction === 'left') {
+            line = '<line x1="398" y1="' + ev.y + '" x2="144" y2="' + ev.endY + '" class="seq-c-' + ev.color + '" stroke-width="' + (act ? 3 : 2.2) + '" marker-end="url(#' + prefix + '-arr-' + ev.color + ')"/>';
+          } else {
+            line = '<line x1="142" y1="' + ev.y + '" x2="276" y2="' + (midY + 2) + '" class="seq-c-red" stroke-width="' + (act ? 3 : 2.2) + '" stroke-dasharray="6 4"/>' +
+              '<g transform="translate(282,' + (midY + 2) + ')"><line x1="-6" y1="-6" x2="6" y2="6" class="seq-c-red" stroke-width="2.4" stroke-linecap="round"/><line x1="6" y1="-6" x2="-6" y2="6" class="seq-c-red" stroke-width="2.4" stroke-linecap="round"/></g>';
+          }
+
+          const lbl = '<text x="' + (ev.direction === 'lost' ? 210 : 270) + '" y="' + (midY - 8) + '" text-anchor="middle"' +
+            (ev.direction === 'lost' ? '' : ' transform="rotate(' + angle.toFixed(2) + ', 270, ' + (midY - 8) + ')"') +
+            ' class="seq-arrow-label">' + esc(ev.arrowLabel) + '</text>';
+
+          const leftTxt = '<text x="126" y="' + (leftY - (ev.leftLines.length - 1) * 7) + '" text-anchor="end" style="font-size:11.5px;font-weight:600" class="mono seq-t-' + ev.color + '">' +
+            ev.leftLines.map((ln, i) => '<tspan x="126" dy="' + (i === 0 ? 0 : 14) + '">' + esc(ln) + '</tspan>').join('') + '</text>';
+
+          const rightTxt = '<text x="414" y="' + (rightY - (ev.rightLines.length - 1) * 7) + '" text-anchor="start" style="font-size:11.5px;font-weight:600" class="mono seq-t-' + ev.color + '">' +
+            ev.rightLines.map((ln, i) => '<tspan x="414" dy="' + (i === 0 ? 0 : 14) + '">' + esc(ln) + '</tspan>').join('') + '</text>';
+
+          return '<g style="opacity:' + (vis ? 1 : 0.13) + ';transition:opacity 280ms ease">' + line + lbl + leftTxt + rightTxt + '</g>';
+        }).join('');
+
+        return '<svg viewBox="0 0 540 ' + height + '" class="seq-svg" role="img" aria-label="' + (isTcp ? 'Diagrama de seqüència TCP amb negociació de 3 vies' : 'Diagrama de seqüència UDP directe') + '">' +
+          defs +
+          '<rect x="88" y="10" width="104" height="34" rx="7" class="seq-node-rect"/>' +
+          '<text x="140" y="32" text-anchor="middle" class="seq-node-text">Client</text>' +
+          '<rect x="348" y="10" width="104" height="34" rx="7" class="seq-node-rect"/>' +
+          '<text x="400" y="32" text-anchor="middle" class="seq-node-text">Servidor</text>' +
+          '<line x1="140" y1="44" x2="140" y2="' + (height - 12) + '" class="seq-lifeline"/>' +
+          '<line x1="400" y1="44" x2="400" y2="' + (height - 12) + '" class="seq-lifeline"/>' +
+          separator + rows +
+        '</svg>';
+      }
+
+      function scheduleTuTick(len) {
+        if (state.tuTimer) clearTimeout(state.tuTimer);
+        if (!state.tuPlaying) return;
+        state.tuTimer = setTimeout(() => {
+          if (state.tuStep < len - 1) {
+            state.tuStep++;
+            if (state.tuStep === len - 1) unlockBadge('estratega_tcp_udp');
+          } else {
+            state.tuPlaying = false;
+          }
+          const el = document.getElementById('simBody');
+          if (el && state.activeTab === 'simulacions' && state.simTab === 'tcp-udp') renderTcpUdp(el);
+        }, 1850);
+      }
+
+      function renderTcpUdp(container) {
+        const steps = buildTcpUdpSteps(state.tuSimLoss);
+        if (state.tuStep >= steps.length) state.tuStep = steps.length - 1;
+        const cur = steps[state.tuStep];
+        if (state.tuStep === steps.length - 1) unlockBadge('estratega_tcp_udp');
+
+        const tcpEvents = buildTcpEvents(state.tuSimLoss);
+        const udpEvents = buildUdpEvents(state.tuSimLoss);
+        const tcpH = state.tuSimLoss ? 565 : 420;
+        const udpH = state.tuSimLoss ? 370 : 325;
+
+        const tcpCard = (state.tuView === 'both' || state.tuView === 'tcp')
+          ? '<div class="card b-violet" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem">' +
+              '<div class="stack-gap-sm">' +
+                '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid var(--border-main);padding-bottom:12px">' +
+                  '<div><div class="c-violet" style="font-weight:700;display:flex;align-items:center;gap:8px">' + svgIcon(ICONS.shieldCheck, 'icon-md') + 'TCP · Negociació de 3 vies (Handshake)</div><p style="font-size:12px;margin-top:2px" class="c-muted">HTTP/HTTPS, SSH, FTP, correu electrònic</p></div>' +
+                  '<span class="mono c-violet" style="font-size:12px;font-weight:600;white-space:nowrap">' + esc(cur.tcp.status) + '</span>' +
+                '</div>' +
+                '<div class="seq-box stack-gap-sm">' +
+                  buildSequenceSvg(tcpEvents, cur.tv, tcpH, 'tcp', true) +
+                  '<div style="border-top:1px solid var(--border-main);padding-top:10px;text-align:center"><div style="font-size:0.875rem;font-weight:600" class="c-main">' + esc(cur.tcp.label) + '</div><p style="font-size:12px;margin-top:4px" class="c-body">' + esc(cur.tcp.detail) + '</p></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="metrics-4">' +
+                '<div><div style="font-size:11px" class="c-muted">Enviats</div><div class="mono c-main" style="font-size:1rem;font-weight:700">' + cur.tcp.sent + '</div></div>' +
+                '<div><div style="font-size:11px" class="c-muted">Rebuts</div><div class="mono c-emerald" style="font-size:1rem;font-weight:700">' + cur.tcp.recv + '</div></div>' +
+                '<div><div style="font-size:11px" class="c-muted">Retrans.</div><div class="mono c-amber" style="font-size:1rem;font-weight:700">' + cur.tcp.ret + '</div></div>' +
+                '<div><div style="font-size:11px" class="c-muted">Ordre</div><div class="mono c-violet" style="font-size:0.875rem;font-weight:700;padding-top:2px">' + esc(cur.tcp.order) + '</div></div>' +
+              '</div>' +
+            '</div>'
+          : '';
+
+        const udpCard = (state.tuView === 'both' || state.tuView === 'udp')
+          ? '<div class="card b-emerald" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem">' +
+              '<div class="stack-gap-sm">' +
+                '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid var(--border-main);padding-bottom:12px">' +
+                  '<div><div class="c-emerald" style="font-weight:700;display:flex;align-items:center;gap:8px">' + svgIcon(ICONS.zap, 'icon-md') + 'UDP · Sense negociació prèvia</div><p style="font-size:12px;margin-top:2px" class="c-muted">Streaming, videotrucades, videojocs, DNS, DHCP</p></div>' +
+                  '<span class="mono c-emerald" style="font-size:12px;font-weight:600;white-space:nowrap">' + esc(cur.udp.status) + '</span>' +
+                '</div>' +
+                '<div class="seq-box stack-gap-sm">' +
+                  buildSequenceSvg(udpEvents, cur.uv, udpH, 'udp', false) +
+                  '<div style="border-top:1px solid var(--border-main);padding-top:10px;text-align:center"><div style="font-size:0.875rem;font-weight:600" class="c-main">' + esc(cur.udp.label) + '</div><p style="font-size:12px;margin-top:4px" class="c-body">' + esc(cur.udp.detail) + '</p></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="metrics-4">' +
+                '<div><div style="font-size:11px" class="c-muted">Enviats</div><div class="mono c-main" style="font-size:1rem;font-weight:700">' + cur.udp.sent + '</div></div>' +
+                '<div><div style="font-size:11px" class="c-muted">Rebuts</div><div class="mono c-emerald" style="font-size:1rem;font-weight:700">' + cur.udp.recv + '</div></div>' +
+                '<div><div style="font-size:11px" class="c-muted">Perduts</div><div class="mono c-rose" style="font-size:1rem;font-weight:700">' + cur.udp.lost + '</div></div>' +
+                '<div><div style="font-size:11px" class="c-muted">Ordre</div><div class="mono c-emerald" style="font-size:0.875rem;font-weight:700;padding-top:2px">' + esc(cur.udp.order) + '</div></div>' +
+              '</div>' +
+            '</div>'
+          : '';
+
+        container.innerHTML =
+          '<div class="stack-gap anim-enter">' +
+            '<div class="card stack-gap-sm">' +
+              '<div class="ctrl-top">' +
+                '<div class="stack-gap-xs"><h2 style="font-size:1.25rem;font-weight:700" class="c-main">Comparador visual TCP vs. UDP</h2><p style="font-size:0.875rem" class="c-muted">Observa la negociació completa de 3 vies de TCP (SYN, SYN+ACK, ACK) i compara-la amb l’enviament directe sense connexió d’UDP.</p></div>' +
+                '<div class="segmented">' +
+                  [['both', 'Tots dos'], ['tcp', 'Només TCP'], ['udp', 'Només UDP']].map(([id, lbl]) =>
+                    '<button type="button" class="seg-btn ' + (state.tuView === id ? 'active' : '') + '" data-tuview="' + id + '">' + lbl + '</button>'
+                  ).join('') +
+                '</div>' +
+              '</div>' +
+              '<div class="ctrl-bar">' +
+                '<div class="ctrl-group">' +
+                  '<button type="button" class="btn btn-violet" id="tuPlay">' + (state.tuPlaying ? svgIcon(ICONS.pause) + 'Pausa' : svgIcon(ICONS.play) + 'Play') + '</button>' +
+                  '<button type="button" class="btn btn-secondary" id="tuNext"' + (state.tuStep >= steps.length - 1 ? ' disabled' : '') + '>Pas següent ' + svgIcon(ICONS.chevRight) + '</button>' +
+                  '<button type="button" class="btn btn-outline" id="tuAll">' + svgIcon(ICONS.eye) + 'Veure-ho tot</button>' +
+                  '<button type="button" class="btn btn-ghost-border" id="tuReset">' + svgIcon(ICONS.reset) + 'Reiniciar</button>' +
+                '</div>' +
+                '<div class="ctrl-group" style="font-size:12px">' +
+                  '<button type="button" class="btn btn-sm ' + (state.tuSimLoss ? 'btn-amber-soft' : 'btn-outline') + '" id="tuLoss">' + svgIcon(ICONS.alert, 'icon-sm') + 'Simular pèrdua: ' + (state.tuSimLoss ? 'Activada' : 'Desactivada') + '</button>' +
+                  '<span class="mono c-muted">Pas ' + (state.tuStep + 1) + ' / ' + steps.length + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="tcpudp-grid ' + (state.tuView === 'both' ? 'cols-2' : '') + '">' + tcpCard + udpCard + '</div>' +
+
+            '<div class="card" style="padding:0;overflow:hidden"><div class="table-wrap"><table class="cmp-table">' +
+              '<thead><tr><th class="c-muted">Característica</th><th class="c-violet">TCP</th><th class="c-emerald">UDP</th></tr></thead>' +
+              '<tbody>' +
+                '<tr><td class="c-main" style="font-weight:600">Connexió prèvia</td><td>Sí (Three-Way Handshake: SYN, SYN-ACK, ACK)</td><td>No (enviament directe)</td></tr>' +
+                '<tr><td class="c-main" style="font-weight:600">Fiabilitat i ordre</td><td>Alta: confirma recepció i retransmet pèrdues</td><td>No garantida: no recupera datagrames perduts</td></tr>' +
+                '<tr><td class="c-main" style="font-weight:600">Velocitat / Latència</td><td>Una mica més lent (capçalera de 20 bytes)</td><td>Molt ràpid (capçalera de només 8 bytes)</td></tr>' +
+                '<tr><td class="c-main" style="font-weight:600">Quan s’utilitza?</td><td>Web, descàrregues, SSH, correu, fitxers</td><td>Videotrucades, streaming, jocs en línia, DNS</td></tr>' +
+              '</tbody></table></div></div>' +
+          '</div>';
+
+        container.querySelectorAll('[data-tuview]').forEach((b) => b.addEventListener('click', () => {
+          state.tuView = b.getAttribute('data-tuview'); renderTcpUdp(container);
+        }));
+        document.getElementById('tuPlay').addEventListener('click', () => {
+          if (state.tuStep >= steps.length - 1) { state.tuStep = 0; state.tuPlaying = true; }
+          else state.tuPlaying = !state.tuPlaying;
+          if (!state.tuPlaying) clearAllTimers();
+          renderTcpUdp(container);
+        });
+        document.getElementById('tuNext').addEventListener('click', () => {
+          state.tuPlaying = false; clearAllTimers(); state.tuStep = Math.min(steps.length - 1, state.tuStep + 1); renderTcpUdp(container);
+        });
+        document.getElementById('tuAll').addEventListener('click', () => {
+          state.tuPlaying = false; clearAllTimers(); state.tuStep = steps.length - 1; renderTcpUdp(container);
+        });
+        document.getElementById('tuReset').addEventListener('click', () => {
+          state.tuPlaying = false; clearAllTimers(); state.tuStep = 0; renderTcpUdp(container);
+        });
+        document.getElementById('tuLoss').addEventListener('click', () => {
+          state.tuPlaying = false; clearAllTimers(); state.tuStep = 0; state.tuSimLoss = !state.tuSimLoss; renderTcpUdp(container);
+        });
+
+        scheduleTuTick(steps.length);
+      }
+
+      /* --- Simulació 3: Router de Ports (amb ports aleatoris del client!) --- */
+      function schedulePortTick() {
+        if (state.portTimer) clearTimeout(state.portTimer);
+        if (state.portMode !== 'auto' || !state.portPlaying) return;
+        state.portTimer = setTimeout(() => {
+          if (state.portIdx < PORT_PACKETS.length - 1) {
+            state.portIdx++;
+            const np = PORT_PACKETS[state.portIdx];
+            const cp = generateClientPort(np.port, state.portClientMap[np.id]);
+            state.portClientMap[np.id] = cp;
+            pushRecentPort(cp, np.port, np.protocol);
+            state.portSelected = np.port;
+            state.portFeedback = {
+              correct: true,
+              message: 'El servidor rep al port fix :' + np.port + ' (' + np.protocol + ') i respondrà al port client :' + cp + (np.port === 67 ? ' (client DHCP fix).' : ' (efímer/aleatori).'),
+            };
+          } else {
+            state.portPlaying = false;
+          }
+          const el = document.getElementById('simBody');
+          if (el && state.activeTab === 'simulacions' && state.simTab === 'ports') renderPorts(el);
+        }, 2400);
+      }
+
+      function renderPorts(container) {
+        const pkt = PORT_PACKETS[state.portIdx];
+        const clientPort = state.portClientMap[pkt.id] || generateClientPort(pkt.port);
+        const isDhcp = pkt.port === 67;
+        const showReturn = state.portSelected === pkt.port;
+
+        container.innerHTML =
+          '<div class="stack-gap anim-enter">' +
+            '<div class="card stack-gap-sm">' +
+              '<div class="ctrl-top">' +
+                '<div class="stack-gap-xs"><h2 style="font-size:1.25rem;font-weight:700" class="c-main">Router de Ports interactiu</h2><p style="font-size:0.875rem" class="c-muted">Observa els dos extrems de cada connexió: el <strong>port aleatori del client</strong> (49152–65535) i el <strong>port fix del servidor</strong> (<span class="mono">10.0.0.5</span>).</p></div>' +
+                '<div class="segmented">' +
+                  '<button type="button" class="seg-btn ' + (state.portMode === 'game' ? 'active-orange' : '') + '" data-pmode="game">Mode Pràctica</button>' +
+                  '<button type="button" class="seg-btn ' + (state.portMode === 'auto' ? 'active-cyan' : '') + '" data-pmode="auto">Mode Automàtic</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="ctrl-bar">' +
+                '<div class="ctrl-group">' +
+                  (state.portMode === 'auto'
+                    ? '<button type="button" class="btn btn-cyan" id="portPlay">' + (state.portPlaying ? svgIcon(ICONS.pause) + 'Pausa' : svgIcon(ICONS.play) + 'Play') + '</button>'
+                    : '') +
+                  '<button type="button" class="btn btn-secondary" id="portNext">Següent paquet ' + svgIcon(ICONS.chevRight) + '</button>' +
+                  '<button type="button" class="btn btn-violet-soft" id="portRand"' + (isDhcp ? ' disabled title="El client DHCP utilitza sempre el port 68"' : '') + '>' + svgIcon(ICONS.shuffle) + 'Nou port aleatori</button>' +
+                  '<button type="button" class="btn btn-ghost-border" id="portReset">' + svgIcon(ICONS.reset) + 'Reiniciar</button>' +
+                '</div>' +
+                '<div class="ctrl-group mono" style="font-size:12px">' +
+                  '<span class="c-body">Encerts: ' + state.portScore + '</span>' +
+                  '<span class="c-body">Ratxa: ' + state.portStreak + '</span>' +
+                  '<span class="c-orange" style="font-weight:700">Ports dominats: ' + state.portMastered.length + '/5</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="ports-grid">' +
+              '<div class="stack-gap-sm">' +
+                '<div class="card stack-gap-sm">' +
+                  '<div style="display:flex;justify-content:space-between;font-size:12px" class="c-muted">' +
+                    '<span style="display:inline-flex;align-items:center;gap:6px;font-weight:500">' + svgIcon(ICONS.laptop, 'icon-sm c-violet') + 'Client → Servidor</span>' +
+                    '<span class="mono">' + (state.portIdx + 1) + ' / ' + PORT_PACKETS.length + '</span>' +
+                  '</div>' +
+                  '<div class="two-col-sm anim-enter">' +
+                    '<div class="subcard tone-violet" style="border:1px solid var(--violet-border)">' +
+                      '<div style="font-size:11px;font-weight:600">Port origen (Client)</div>' +
+                      '<div class="mono" style="font-size:1.55rem;font-weight:700;margin:4px 0">:' + clientPort + '</div>' +
+                      '<div class="mono c-muted" style="font-size:11px">' + esc(pkt.sourceIp) + '</div>' +
+                      '<div style="font-size:11px;margin-top:6px;padding-top:6px;border-top:1px solid var(--violet-border)">' + (isDhcp ? 'Excepció: client DHCP usa port fix 68' : 'Efímer / aleatori (49152–65535)') + '</div>' +
+                    '</div>' +
+                    '<div class="subcard tone-orange" style="border:1px solid var(--orange-border)">' +
+                      '<div style="font-size:11px;font-weight:600">Port destí (Servidor)</div>' +
+                      '<div class="mono" style="font-size:1.55rem;font-weight:700;margin:4px 0">:' + pkt.port + '</div>' +
+                      '<div class="mono c-muted" style="font-size:11px">' + esc(pkt.destIp) + '</div>' +
+                      '<div style="font-size:11px;margin-top:6px;padding-top:6px;border-top:1px solid var(--orange-border)">Port ben conegut (0–1023)</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="subcard mono" style="padding:0.5rem 0.75rem;display:flex;justify-content:space-between;font-size:12px">' +
+                    '<span class="c-cyan">' + esc(pkt.payload) + '</span><span class="c-muted" style="font-size:11px">Dades</span>' +
+                  '</div>' +
+                  '<div class="subcard mono" style="font-size:11px;display:flex;flex-direction:column;gap:8px">' +
+                    '<div style="font-family:inherit;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px" class="c-body">' + svgIcon(ICONS.arrowLR, 'icon-sm c-cyan') + 'Sockets (anada i tornada)</div>' +
+                    '<div style="display:flex;justify-content:space-between;gap:6px"><span class="c-violet">' + esc(pkt.sourceIp) + ':' + clientPort + '</span><span class="c-muted">→</span><span class="c-orange">' + esc(pkt.destIp) + ':' + pkt.port + '</span></div>' +
+                    '<div style="display:flex;justify-content:space-between;gap:6px;padding-top:6px;border-top:1px solid var(--border-main);opacity:' + (showReturn ? '1' : '0.45') + '"><span class="c-orange">' + esc(pkt.destIp) + ':' + pkt.port + '</span><span class="c-emerald">→ tornada</span><span class="c-violet">' + esc(pkt.sourceIp) + ':' + clientPort + '</span></div>' +
+                  '</div>' +
+                  '<div style="display:flex;align-items:center;gap:8px;font-size:12px" class="c-muted">' +
+                    svgIcon(ICONS.router, 'c-cyan') +
+                    '<span>' + (state.portMode === 'game' ? 'Pista: ' + esc(pkt.hint) + '. Clica el servei de la dreta!' : 'El servidor usa el port destí per triar el servei i el port origen per retornar la resposta.') + '</span>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="card stack-gap-xs" style="padding:1rem">' +
+                  '<div style="display:flex;justify-content:space-between;font-size:12px"><strong class="c-main">Connexions recents del client</strong><span class="c-muted" style="font-size:11px">Cada pestanya rep un port propi</span></div>' +
+                  '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+                    state.portRecent.map((r, i) =>
+                      '<div class="mono" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid ' + (i === 0 ? 'var(--violet-border);background:var(--violet-soft);font-weight:700' : 'var(--border-main);background:var(--bg-surface-alt)') + '">:' + r.port + ' → :' + r.destPort + ' <span style="opacity:0.7">(' + esc(r.protocol) + ')</span></div>'
+                    ).join('') +
+                  '</div>' +
+                '</div>' +
+
+                (state.portFeedback
+                  ? '<div class="alert ' + (state.portFeedback.correct ? 'alert-ok' : 'alert-bad anim-shake') + '">' +
+                      svgIcon(state.portFeedback.correct ? ICONS.checkCircle : ICONS.xCircle, 'icon-md') +
+                      '<div style="flex:1"><p>' + esc(state.portFeedback.message) + '</p>' +
+                        (state.portFeedback.correct && state.portMode === 'game'
+                          ? '<button type="button" class="btn btn-sm btn-emerald" id="portNextInline" style="margin-top:8px">Següent paquet ' + svgIcon(ICONS.arrowRight, 'icon-sm') + '</button>'
+                          : '') +
+                      '</div>' +
+                    '</div>'
+                  : '') +
+              '</div>' +
+
+              '<div class="ports-connector"><div class="connector-circle">' + svgIcon(ICONS.arrowLR, 'icon-md c-cyan') + '</div></div>' +
+
+              '<div class="services-grid">' +
+                PORT_SERVICES.map((svc) => {
+                  const target = state.portSelected === svc.port;
+                  const match = svc.port === pkt.port;
+                  const mastered = state.portMastered.includes(svc.port);
+                  return '<button type="button" class="service-btn ' + (target && match ? 'correct' : target && !match ? 'wrong' : '') + '" data-svc="' + svc.port + '">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">' +
+                      '<span style="font-size:0.875rem;font-weight:700" class="' + (target && match ? 'c-emerald' : 'c-' + svc.tone) + '">' + esc(svc.label) + '</span>' +
+                      '<span class="mono c-body" style="font-size:12px">' + (state.portMode === 'auto' ? ':' + svc.port : esc(svc.transport)) + '</span>' +
+                    '</div>' +
+                    '<p style="font-size:12px;line-height:1.45" class="c-muted">' + esc(svc.description) + '</p>' +
+                    '<div class="mono" style="display:flex;justify-content:space-between;font-size:11px;margin-top:8px">' +
+                      '<span class="c-muted">' + (state.portMode === 'auto' ? 'Protocol ' : 'Servei ') + esc(svc.protocol) + '</span>' +
+                      (mastered ? '<span class="c-emerald" style="font-weight:700">Dominat</span>' : '') +
+                    '</div>' +
+                  '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card stack-gap-sm">' +
+              '<div style="display:flex;align-items:center;gap:8px;font-size:0.9rem;font-weight:700" class="c-main">' + svgIcon(ICONS.info, 'c-violet') + 'Per què el client usa ports aleatoris (efímers)?</div>' +
+              '<div class="ranges-3" style="font-size:0.8125rem">' +
+                '<div class="subcard tone-orange" style="border:1px solid var(--orange-border)"><div class="mono" style="font-weight:700;margin-bottom:4px">0 – 1023 · Ben coneguts</div><p class="c-body" style="line-height:1.5">Ports fixos assignats als serveis del servidor (HTTP 80, HTTPS 443, DNS 53, SSH 22…) perquè els clients sàpiguen sempre on trucar.</p></div>' +
+                '<div class="subcard"><div class="mono c-main" style="font-weight:700;margin-bottom:4px">1024 – 49151 · Registrats</div><p class="c-body" style="line-height:1.5">Reservats per a aplicacions i serveis concrets d’empreses o bases de dades (ex. MySQL 3306, RDP 3389).</p></div>' +
+                '<div class="subcard tone-violet" style="border:1px solid var(--violet-border)"><div class="mono" style="font-weight:700;margin-bottom:4px">49152 – 65535 · Efímers / Aleatoris</div><p class="c-body" style="line-height:1.5">El sistema operatiu del client n’assigna un de lliure i temporal a cada connexió. Així pots obrir diverses pestanyes alhora sense barrejar respostes.</p></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        const advancePacket = () => {
+          state.portPlaying = false; clearAllTimers();
+          state.portIdx = (state.portIdx + 1) % PORT_PACKETS.length;
+          const np = PORT_PACKETS[state.portIdx];
+          const cp = generateClientPort(np.port, state.portClientMap[np.id]);
+          state.portClientMap[np.id] = cp;
+          pushRecentPort(cp, np.port, np.protocol);
+          if (state.portMode === 'auto') {
+            state.portSelected = np.port;
+            state.portFeedback = { correct: true, message: 'El servidor rep al port fix :' + np.port + ' (' + np.protocol + ') i respondrà al port client :' + cp + '.' };
+          } else {
+            state.portSelected = null;
+            state.portFeedback = null;
+          }
+          renderPorts(container);
+        };
+
+        container.querySelectorAll('[data-pmode]').forEach((b) => b.addEventListener('click', () => {
+          state.portMode = b.getAttribute('data-pmode');
+          state.portPlaying = false; clearAllTimers();
+          state.portIdx = 0;
+          const p0 = PORT_PACKETS[0];
+          state.portSelected = state.portMode === 'auto' ? p0.port : null;
+          state.portFeedback = state.portMode === 'auto'
+            ? { correct: true, message: 'Mode automàtic: client :' + state.portClientMap[p0.id] + ' → servidor :' + p0.port + ' (' + p0.protocol + ').' }
+            : null;
+          renderPorts(container);
+        }));
+        const playBtn = document.getElementById('portPlay');
+        if (playBtn) playBtn.addEventListener('click', () => {
+          state.portPlaying = !state.portPlaying;
+          if (state.portPlaying) {
+            state.portSelected = pkt.port;
+            state.portFeedback = { correct: true, message: 'El servidor rep al port fix :' + pkt.port + ' (' + pkt.protocol + ') i respondrà al port client :' + clientPort + '.' };
+          } else clearAllTimers();
+          renderPorts(container);
+        });
+        document.getElementById('portNext').addEventListener('click', advancePacket);
+        const inlineNext = document.getElementById('portNextInline');
+        if (inlineNext) inlineNext.addEventListener('click', advancePacket);
+
+        document.getElementById('portRand').addEventListener('click', () => {
+          if (isDhcp) return;
+          const newP = generateClientPort(pkt.port, clientPort);
+          state.portClientMap[pkt.id] = newP;
+          pushRecentPort(newP, pkt.port, pkt.protocol);
+          renderPorts(container);
+        });
+        document.getElementById('portReset').addEventListener('click', () => {
+          state.portPlaying = false; clearAllTimers();
+          state.portIdx = 0; state.portScore = 0; state.portStreak = 0; state.portMastered = [];
+          state.portClientMap = initClientPorts();
+          const p0 = PORT_PACKETS[0];
+          state.portRecent = [{ port: state.portClientMap[p0.id], destPort: p0.port, protocol: p0.protocol }];
+          state.portSelected = state.portMode === 'auto' ? p0.port : null;
+          state.portFeedback = null;
+          renderPorts(container);
+        });
+        container.querySelectorAll('[data-svc]').forEach((b) => b.addEventListener('click', () => {
+          const sp = Number(b.getAttribute('data-svc'));
+          state.portSelected = sp;
+          const chosen = PORT_SERVICES.find((s) => s.port === sp);
+          const right = PORT_SERVICES.find((s) => s.port === pkt.port);
+          if (state.portMode === 'auto') {
+            state.portFeedback = {
+              correct: sp === pkt.port,
+              message: sp === pkt.port
+                ? 'Exacte! El paquet arriba al port destí :' + pkt.port + ' (' + right.label + ') i la resposta tornarà al port client :' + clientPort + '.'
+                : 'Aquest servei escolta al port :' + chosen.port + ' (' + chosen.protocol + '), però el paquet actual va al port :' + pkt.port + '.',
+            };
+          } else if (sp === pkt.port) {
+            state.portScore++; state.portStreak++;
+            if (!state.portMastered.includes(pkt.port)) state.portMastered.push(pkt.port);
+            if (state.portMastered.length >= 5) unlockBadge('mestre_ports');
+            state.portFeedback = {
+              correct: true,
+              message: 'Encert! Port destí :' + pkt.port + ' encaminat a ' + right.label + '. Quan el servidor respongui, intercanviarà els ports i enviarà les dades al port client :' + clientPort + '.',
+            };
+          } else {
+            state.portStreak = 0;
+            state.portFeedback = {
+              correct: false,
+              message: 'No coincideix: has triat ' + chosen.protocol + ' (:' + chosen.port + '), però el paquet porta el port destí :' + pkt.port + '. Pista: ' + pkt.hint + '.',
+            };
+          }
+          renderPorts(container);
+        }));
+
+        schedulePortTick();
+      }
+
+      /* ============================
+         MÒDUL 3: AVALUACIÓ GAMIFICADA
+         ============================ */
+      function renderAssessment(main) {
+        const tabs = [
+          { id: 'drag', label: '1. Arrossegar i deixar anar', sub: state.dragResult ? state.dragResult.correctCount + '/' + state.dragResult.total + ' encerts' : '14 fitxes per classificar', icon: 'grip', done: !!state.dragResult },
+          { id: 'quiz', label: '2. Qüestionari Tipus Test', sub: state.quizResult ? state.quizResult.correctCount + '/' + state.quizResult.total + ' encerts' : '12 preguntes de 1r de SMX', icon: 'clipboard', done: !!state.quizResult },
+          { id: 'results', label: '3. Resultats i rang', sub: state.dragResult && state.quizResult ? 'Avaluació completa' : 'Resum final', icon: 'trophy', done: !!(state.dragResult && state.quizResult) },
+        ];
+
+        main.innerHTML =
+          '<div class="stack-gap anim-enter">' +
+            '<div class="section-head">' +
+              '<div class="stack-gap-xs" style="max-width:42rem">' +
+                '<p class="section-kicker c-emerald">Mòdul 3 · Posa’t a prova</p>' +
+                '<h1 class="section-title">Avaluació gamificada TCP/IP</h1>' +
+                '<p class="section-desc">Completa l’activitat de classificació i el qüestionari de 12 preguntes per obtenir el teu rang final. Tot es corregeix al moment sense enviar cap dada fora del navegador.</p>' +
+              '</div>' +
+              '<div class="subtabs-3">' +
+                tabs.map((t) => {
+                  const act = state.assessTab === t.id;
+                  return '<button type="button" class="subtab-btn ' + (act ? 'active-emerald' : '') + '" data-atab="' + t.id + '">' +
+                    '<div style="display:flex;align-items:center;gap:12px;min-width:0">' +
+                      '<div class="icon-box icon-box-sm ' + (act ? 'tone-emerald' : '') + '">' + svgIcon(ICONS[t.icon]) + '</div>' +
+                      '<div style="min-width:0"><div style="font-size:0.875rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(t.label) + '</div><div style="font-size:0.75rem" class="c-muted">' + esc(t.sub) + '</div></div>' +
+                    '</div>' +
+                    (t.done ? svgIcon(ICONS.checkCircle, 'c-emerald') : '') +
+                  '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<div id="assessBody"></div>' +
+          '</div>';
+
+        main.querySelectorAll('[data-atab]').forEach((b) => b.addEventListener('click', () => {
+          state.assessTab = b.getAttribute('data-atab');
+          renderAssessment(main);
+        }));
+
+        const body = document.getElementById('assessBody');
+        if (state.assessTab === 'drag') renderDragDrop(body, main);
+        else if (state.assessTab === 'quiz') renderQuiz(body, main);
+        else renderResults(body, main);
+      }
+
+      /* --- Activitat 1: Drag & Drop + Tàctil --- */
+      function renderDragDrop(container, main) {
+        const items = shuffledDragItems(state.dragSeed);
+        const pool = items.filter((it) => !state.dragPlacements[it.id]);
+        const placedCount = Object.keys(state.dragPlacements).length;
+        const allPlaced = placedCount === items.length;
+        const correctTotal = state.dragChecked ? items.filter((it) => state.dragPlacements[it.id] === it.correctLayer).length : 0;
+
+        const poolHtml = state.dragChecked ? '' :
+          '<div class="card stack-gap-sm" style="background:var(--bg-surface-alt)">' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px" class="c-muted">' +
+              '<span>' + (state.dragSelectedId ? 'Ara toca el contenidor de la capa TCP/IP correcta!' : 'Fitxes disponibles per classificar') + '</span>' +
+              '<span>' + pool.length + ' pendents</span>' +
+            '</div>' +
+            (pool.length === 0
+              ? '<div style="text-align:center;padding:12px;font-size:0.875rem;font-weight:600" class="c-emerald">Totes les fitxes estan col·locades! Prem «Comprovar classificació» per veure el resultat.</div>'
+              : '<div class="drag-pool">' +
+                  pool.map((it) =>
+                    '<button type="button" draggable="true" data-drag="' + it.id + '" class="drag-chip ' + (it.kind === 'pdu' ? 'kind-pdu' : '') + ' ' + (state.dragSelectedId === it.id ? 'selected' : '') + '">' +
+                      '<strong>' + esc(it.label) + '</strong> <span style="font-size:11px;opacity:0.75">' + (it.kind === 'pdu' ? 'PDU' : esc(it.detail)) + '</span>' +
+                    '</button>'
+                  ).join('') +
+                '</div>') +
+          '</div>';
+
+        const zonesHtml = LAYERS.map((l) => {
+          const placedHere = items.filter((it) => state.dragPlacements[it.id] === l.id);
+          const ready = Boolean(state.dragSelectedId && !state.dragChecked);
+          return '<div class="drop-zone ' + (ready ? 'ready b-' + l.tone : '') + '" data-drop="' + l.id + '" role="region" aria-label="Contenidor ' + esc(l.name) + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-main);padding-bottom:8px">' +
+              '<div><span class="mono c-' + l.tone + '" style="font-size:12px;font-weight:700">Capa ' + l.order + '</span><h3 style="font-size:1rem;font-weight:600" class="c-main">' + esc(l.name) + '</h3></div>' +
+              '<span style="font-size:12px" class="c-muted">' + (ready ? 'Toca per col·locar' : placedHere.length + ' fitxes') + '</span>' +
+            '</div>' +
+            (placedHere.length === 0
+              ? '<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center" class="c-muted">Deixa anar aquí protocols o la PDU d’aquesta capa</div>'
+              : '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+                  placedHere.map((it) => {
+                    const right = state.dragChecked && it.correctLayer === l.id;
+                    const wrong = state.dragChecked && it.correctLayer !== l.id;
+                    const correctLay = LAYERS.find((x) => x.id === it.correctLayer);
+                    return '<div>' +
+                      '<button type="button" data-unplace="' + it.id + '"' + (state.dragChecked ? ' disabled' : '') + ' class="placed-chip ' + (right ? 'right' : wrong ? 'wrong' : 'tone-' + l.tone) + '">' +
+                        (right ? svgIcon(ICONS.checkCircle, 'icon-sm') : wrong ? svgIcon(ICONS.xCircle, 'icon-sm') : '') +
+                        '<span>' + esc(it.label) + '</span>' +
+                      '</button>' +
+                      (wrong ? '<div style="font-size:11px;padding-left:4px;margin-top:2px" class="c-rose">Va a: ' + esc(correctLay.shortName) + '</div>' : '') +
+                    '</div>';
+                  }).join('') +
+                '</div>') +
+          '</div>';
+        }).join('');
+
+        const footerBar = !state.dragChecked
+          ? '<p style="font-size:0.875rem" class="c-body">' + (allPlaced ? 'Ja ho tens tot classificat! Comprova els teus encerts.' : 'Col·loca les ' + (items.length - placedCount) + ' fitxes restants abans de comprovar.') + '</p>' +
+            '<button type="button" class="btn btn-cyan" id="dragCheck"' + (allPlaced ? '' : ' disabled') + '>Comprovar classificació</button>'
+          : '<div><div style="font-size:1rem;font-weight:700" class="c-main">Resultat Drag & Drop: <span class="' + (correctTotal >= items.length * 0.75 ? 'c-emerald' : 'c-amber') + '">' + correctTotal + ' / ' + items.length + ' encerts (' + Math.round((correctTotal / items.length) * 100) + '%)</span></div>' +
+            '<p style="font-size:12px;margin-top:2px" class="c-body">' + (correctTotal >= items.length * 0.75 ? 'Excel·lent domini de la pila TCP/IP! Has desbloquejat la insígnia Arquitecte/a de la Pila.' : 'Revisa les fitxes marcades en vermell per veure a quina capa pertanyen i torna-ho a provar si vols.') + '</p></div>' +
+            '<div class="ctrl-group"><button type="button" class="btn btn-secondary" id="dragRetry">Reintentar</button><button type="button" class="btn btn-cyan" id="goQuizBtn">Anar al qüestionari ' + svgIcon(ICONS.arrowRight) + '</button></div>';
+
+        container.innerHTML =
+          '<div class="stack-gap anim-enter">' +
+            '<div class="card ctrl-top">' +
+              '<div class="stack-gap-xs"><h2 style="font-size:1.125rem;font-weight:700" class="c-main">Activitat 1 · Classifica protocols i PDUs</h2><p style="font-size:0.875rem;display:flex;align-items:center;gap:8px" class="c-body">' + svgIcon(ICONS.hand, 'c-cyan') + '<span><strong>Arrossega</strong> cada fitxa a la seva capa o <strong>toca una fitxa i després la capa</strong> (ideal per a mòbil i tauleta).</span></p></div>' +
+              '<div class="ctrl-group"><span class="mono c-body" style="font-size:12px">Col·locades: ' + placedCount + ' / ' + items.length + '</span><button type="button" class="btn btn-sm btn-outline" id="dragReset">' + svgIcon(ICONS.reset, 'icon-sm') + 'Reiniciar</button></div>' +
+            '</div>' +
+            poolHtml +
+            '<div class="drop-grid">' + zonesHtml + '</div>' +
+            '<div class="card ctrl-top" style="align-items:center">' + footerBar + '</div>' +
+          '</div>';
+
+        const resetDrag = () => {
+          state.dragPlacements = {};
+          state.dragSelectedId = null;
+          state.dragDraggingId = null;
+          state.dragChecked = false;
+          state.dragSeed++;
+          renderDragDrop(container, main);
+        };
+
+        container.querySelectorAll('[data-drag]').forEach((chip) => {
+          const id = chip.getAttribute('data-drag');
+          chip.addEventListener('dragstart', (e) => {
+            state.dragDraggingId = id;
+            e.dataTransfer.setData('text/plain', id);
+            e.dataTransfer.effectAllowed = 'move';
+          });
+          chip.addEventListener('dragend', () => { state.dragDraggingId = null; });
+          chip.addEventListener('click', () => {
+            state.dragSelectedId = state.dragSelectedId === id ? null : id;
+            renderDragDrop(container, main);
+          });
+        });
+
+        container.querySelectorAll('[data-drop]').forEach((zone) => {
+          const lid = zone.getAttribute('data-drop');
+          zone.addEventListener('dragover', (e) => {
+            if (state.dragChecked) return;
+            e.preventDefault();
+            zone.classList.add('drag-over');
+          });
+          zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+          zone.addEventListener('drop', (e) => {
+            if (state.dragChecked) return;
+            e.preventDefault();
+            zone.classList.remove('drag-over');
+            const id = e.dataTransfer.getData('text/plain') || state.dragDraggingId;
+            if (id) {
+              state.dragPlacements[id] = lid;
+              state.dragSelectedId = null;
+              state.dragDraggingId = null;
+              renderDragDrop(container, main);
+            }
+          });
+          zone.addEventListener('click', () => {
+            if (state.dragSelectedId && !state.dragChecked) {
+              state.dragPlacements[state.dragSelectedId] = lid;
+              state.dragSelectedId = null;
+              renderDragDrop(container, main);
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-unplace]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.dragChecked) return;
+            const id = btn.getAttribute('data-unplace');
+            delete state.dragPlacements[id];
+            state.dragSelectedId = id;
+            renderDragDrop(container, main);
+          });
+        });
+
+        document.getElementById('dragReset').addEventListener('click', resetDrag);
+        const retryBtn = document.getElementById('dragRetry');
+        if (retryBtn) retryBtn.addEventListener('click', resetDrag);
+        const checkBtn = document.getElementById('dragCheck');
+        if (checkBtn) checkBtn.addEventListener('click', () => {
+          const ok = items.filter((it) => state.dragPlacements[it.id] === it.correctLayer).length;
+          state.dragChecked = true;
+          state.dragSelectedId = null;
+          state.dragResult = { correctCount: ok, total: items.length, answers: Object.assign({}, state.dragPlacements) };
+          if (ok / items.length >= 0.75) unlockBadge('arquitecte_pila');
+          renderAssessment(main);
+        });
+        const goQuiz = document.getElementById('goQuizBtn');
+        if (goQuiz) goQuiz.addEventListener('click', () => {
+          state.assessTab = 'quiz'; renderAssessment(main);
+        });
+      }
+
+      /* --- Activitat 2: Qüestionari de 12 preguntes --- */
+      function renderQuiz(container, main) {
+        const q = QUIZ_QUESTIONS[state.quizIdx];
+        const chosen = state.quizAnswers[q.id];
+        const answered = chosen !== undefined;
+        const isCorrect = answered && chosen === q.correctIndex;
+        const answeredCount = Object.keys(state.quizAnswers).length;
+        const correctSoFar = QUIZ_QUESTIONS.filter((x) => state.quizAnswers[x.id] === x.correctIndex).length;
+
+        container.innerHTML =
+          '<div class="quiz-wrap stack-gap anim-enter">' +
+            '<div class="card stack-gap-sm">' +
+              '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px" class="c-body">' +
+                '<span style="font-weight:600">Activitat 2 · Qüestionari Tipus Test (1r de SMX)</span>' +
+                '<span class="mono">Pregunta ' + (state.quizIdx + 1) + ' / ' + QUIZ_QUESTIONS.length + ' · Encerts: ' + correctSoFar + '</span>' +
+              '</div>' +
+              '<div class="progress-track"><div class="progress-fill grad-quiz" style="width:' + (answeredCount / QUIZ_QUESTIONS.length) * 100 + '%"></div></div>' +
+              '<div class="quiz-nums">' +
+                QUIZ_QUESTIONS.map((item, idx) => {
+                  const ans = state.quizAnswers[item.id];
+                  const cls = idx === state.quizIdx ? 'active' : ans === undefined ? '' : ans === item.correctIndex ? 'ok' : 'bad';
+                  return '<button type="button" class="quiz-num mono ' + cls + '" data-qidx="' + idx + '" aria-label="Pregunta ' + (idx + 1) + '">' + (idx + 1) + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card card-lg stack-gap anim-enter">' +
+              '<div class="stack-gap-xs"><div style="font-size:12px;font-weight:600" class="c-violet">Tema: ' + esc(q.category) + '</div><h2 style="font-size:1.25rem;font-weight:700;line-height:1.35" class="c-main">' + esc(q.question) + '</h2></div>' +
+              '<div class="stack-gap-sm">' +
+                q.options.map((opt, idx) => {
+                  let cls = '';
+                  if (answered) {
+                    if (idx === q.correctIndex) cls = 'is-right';
+                    else if (idx === chosen) cls = 'is-wrong';
+                    else cls = 'is-muted';
+                  }
+                  return '<button type="button" class="quiz-opt ' + cls + '" data-opt="' + idx + '"' + (answered ? ' disabled' : '') + '>' +
+                    '<span class="mono c-muted" style="font-size:12px;font-weight:700;margin-top:2px">' + String.fromCharCode(65 + idx) + '.</span>' +
+                    '<span style="flex:1">' + esc(opt) + '</span>' +
+                    (answered && idx === q.correctIndex ? svgIcon(ICONS.checkCircle, 'icon-md c-emerald') : '') +
+                    (answered && idx === chosen && idx !== q.correctIndex ? svgIcon(ICONS.xCircle, 'icon-md c-rose') : '') +
+                  '</button>';
+                }).join('') +
+              '</div>' +
+              (answered
+                ? '<div class="alert ' + (isCorrect ? 'alert-ok' : 'alert-bad') + ' anim-enter" style="flex-direction:column;gap:6px">' +
+                    '<div style="display:flex;align-items:center;gap:8px;font-weight:700">' +
+                      (isCorrect ? svgIcon(ICONS.checkCircle, 'icon-md c-emerald') + '<span>Resposta correcta!</span>' : svgIcon(ICONS.help, 'icon-md c-rose') + '<span>Resposta incorrecta. La correcta és la ' + String.fromCharCode(65 + q.correctIndex) + '.</span>') +
+                    '</div>' +
+                    '<p class="c-body" style="line-height:1.55">' + esc(q.explanation) + '</p>' +
+                  '</div>'
+                : '') +
+              '<div class="ctrl-bar">' +
+                '<button type="button" class="btn btn-outline" id="qPrev"' + (state.quizIdx === 0 ? ' disabled' : '') + '>Anterior</button>' +
+                '<div class="ctrl-group">' +
+                  (state.quizShowSummaryBtn ? '<button type="button" class="btn btn-emerald" id="qFinish">Veure resultats finals</button>' : '') +
+                  (answered && state.quizIdx < QUIZ_QUESTIONS.length - 1 ? '<button type="button" class="btn btn-cyan" id="qNext">Següent pregunta ' + svgIcon(ICONS.arrowRight) + '</button>' : '') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        container.querySelectorAll('[data-qidx]').forEach((b) => b.addEventListener('click', () => {
+          state.quizIdx = Number(b.getAttribute('data-qidx'));
+          renderQuiz(container, main);
+        }));
+        container.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
+          if (state.quizAnswers[q.id] !== undefined) return;
+          state.quizAnswers[q.id] = Number(b.getAttribute('data-opt'));
+          if (Object.keys(state.quizAnswers).length === QUIZ_QUESTIONS.length) {
+            state.quizShowSummaryBtn = true;
+          }
+          renderQuiz(container, main);
+        }));
+        document.getElementById('qPrev').addEventListener('click', () => {
+          state.quizIdx = Math.max(0, state.quizIdx - 1); renderQuiz(container, main);
+        });
+        const qNext = document.getElementById('qNext');
+        if (qNext) qNext.addEventListener('click', () => {
+          state.quizIdx++; renderQuiz(container, main);
+        });
+        const qFinish = document.getElementById('qFinish');
+        if (qFinish) qFinish.addEventListener('click', () => {
+          const fc = QUIZ_QUESTIONS.filter((x) => state.quizAnswers[x.id] === x.correctIndex).length;
+          state.quizResult = { correctCount: fc, total: QUIZ_QUESTIONS.length, answers: Object.assign({}, state.quizAnswers) };
+          unlockBadge('graduat_tcpip');
+          state.assessTab = 'results';
+          renderAssessment(main);
+        });
+      }
+
+      /* --- Pantalla final de resultats --- */
+      function renderResults(container, main) {
+        const dc = state.dragResult ? state.dragResult.correctCount : 0;
+        const dt = state.dragResult ? state.dragResult.total : 14;
+        const qc = state.quizResult ? state.quizResult.correctCount : 0;
+        const qt = state.quizResult ? state.quizResult.total : QUIZ_QUESTIONS.length;
+        const total = (state.dragResult ? dt : 0) + (state.quizResult ? qt : 0);
+        const combined = dc + qc;
+        const pct = total > 0 ? Math.round((combined / total) * 100) : 0;
+
+        let rankTitle = 'Aprenent de Xarxes';
+        let rankDesc = 'Bon inici! Repassa l’Explorador de capes i les simulacions per afermar els conceptes clau.';
+        let tone = 'amber';
+        let iconKey = 'shield';
+        if (pct >= 80) {
+          rankTitle = 'Mestre/a dels Paquets';
+          rankDesc = 'Dominatge excel·lent de la pila TCP/IP, les PDUs, els ports i les diferències TCP/UDP. Nivell destacat de 1r de SMX!';
+          tone = 'cyan';
+          iconKey = 'trophy';
+        } else if (pct >= 50) {
+          rankTitle = 'Tècnic/a TCP/IP';
+          rankDesc = 'Molt bona feina! Ja tens una base sòlida en xarxes. Revisa els detalls fallats per arribar al màxim rang.';
+          tone = 'emerald';
+          iconKey = 'award';
+        }
+
+        container.innerHTML =
+          '<div class="results-wrap stack-gap anim-enter">' +
+            '<div class="rank-hero tone-' + tone + ' stack-gap" style="border:1px solid var(--' + tone + '-border)">' +
+              '<div class="rank-icon-box">' + svgIcon(ICONS[iconKey], 'icon-xl c-' + tone) + '</div>' +
+              '<div class="stack-gap-xs"><div style="font-size:12px;font-weight:600" class="c-body">Rang aconseguit</div><h2 style="font-size:2rem;font-weight:700" class="c-' + tone + '">' + esc(rankTitle) + '</h2><p style="font-size:0.95rem;max-width:34rem;margin:0 auto;line-height:1.55" class="c-body">' + esc(rankDesc) + '</p></div>' +
+              '<div class="results-stats">' +
+                '<div class="subcard"><div style="font-size:12px" class="c-muted">Puntuació global</div><div class="mono c-main" style="font-size:1.5rem;font-weight:700;margin-top:4px">' + (total > 0 ? pct + '%' : '—') + '</div><div class="mono c-muted" style="font-size:12px">' + combined + ' / ' + (total || 26) + ' punts</div></div>' +
+                '<div class="subcard"><div style="font-size:12px" class="c-muted">Drag & Drop</div><div class="mono c-main" style="font-size:1.5rem;font-weight:700;margin-top:4px">' + (state.dragResult ? dc + '/' + dt : 'Pendent') + '</div>' + (!state.dragResult ? '<button type="button" id="resGoDrag" class="c-cyan" style="font-size:12px;font-weight:600;margin-top:4px">Fer activitat</button>' : '') + '</div>' +
+                '<div class="subcard"><div style="font-size:12px" class="c-muted">Qüestionari Test</div><div class="mono c-main" style="font-size:1.5rem;font-weight:700;margin-top:4px">' + (state.quizResult ? qc + '/' + qt : 'Pendent') + '</div>' + (!state.quizResult ? '<button type="button" id="resGoQuiz" class="c-cyan" style="font-size:12px;font-weight:600;margin-top:4px">Fer qüestionari</button>' : '') + '</div>' +
+              '</div>' +
+              '<div><button type="button" class="btn btn-contrast" id="resResetAll">' + svgIcon(ICONS.reset) + 'Reiniciar tota l’avaluació</button></div>' +
+            '</div>' +
+            (state.quizResult
+              ? '<div class="card stack-gap-sm"><h3 style="font-size:1.125rem;font-weight:700" class="c-main">Resum detallat del qüestionari</h3><div>' +
+                  QUIZ_QUESTIONS.map((q, idx) => {
+                    const u = state.quizResult.answers[q.id];
+                    const ok = u === q.correctIndex;
+                    return '<div class="review-item">' +
+                      svgIcon(ok ? ICONS.checkCircle : ICONS.xCircle, 'icon-md ' + (ok ? 'c-emerald' : 'c-rose')) +
+                      '<div style="flex:1;display:flex;flex-direction:column;gap:4px">' +
+                        '<div style="font-size:0.875rem;font-weight:600" class="c-main">' + (idx + 1) + '. ' + esc(q.question) + '</div>' +
+                        '<div style="font-size:12px" class="c-body">La teva resposta: <span class="' + (ok ? 'c-emerald' : 'c-rose') + '" style="font-weight:600">' + esc(u !== undefined ? q.options[u] : 'No resposta') + '</span></div>' +
+                        (!ok ? '<div style="font-size:12px;font-weight:600" class="c-emerald">Correcta: ' + esc(q.options[q.correctIndex]) + '</div>' : '') +
+                        '<p style="font-size:12px;line-height:1.5" class="c-muted">' + esc(q.explanation) + '</p>' +
+                      '</div>' +
+                    '</div>';
+                  }).join('') +
+                '</div></div>'
+              : '') +
+          '</div>';
+
+        const rgd = document.getElementById('resGoDrag');
+        if (rgd) rgd.addEventListener('click', () => { state.assessTab = 'drag'; renderAssessment(main); });
+        const rgq = document.getElementById('resGoQuiz');
+        if (rgq) rgq.addEventListener('click', () => { state.assessTab = 'quiz'; renderAssessment(main); });
+        document.getElementById('resResetAll').addEventListener('click', () => {
+          state.dragResult = null;
+          state.dragPlacements = {};
+          state.dragSelectedId = null;
+          state.dragChecked = false;
+          state.dragSeed++;
+          state.quizResult = null;
+          state.quizAnswers = {};
+          state.quizIdx = 0;
+          state.quizShowSummaryBtn = false;
+          state.assessTab = 'drag';
+          renderAssessment(main);
+        });
+      }
+
+      /* ============================
+         MÒDUL 4: INSÍGNIES
+         ============================ */
+      function renderBadges(main) {
+        const pct = Math.round((state.unlockedBadges.length / BADGES.length) * 100);
+        main.innerHTML =
+          '<div class="stack-gap-lg anim-enter">' +
+            '<div class="section-head section-head-row">' +
+              '<div class="stack-gap-xs" style="max-width:42rem">' +
+                '<p class="section-kicker c-amber">Progrés de la sessió</p>' +
+                '<h1 class="section-title">Les teves insígnies TCP/IP</h1>' +
+                '<p class="section-desc">Desbloqueja les 6 medalles explorant cada capa, completant les simulacions i superant l’avaluació final.</p>' +
+              '</div>' +
+              '<div class="progress-box">' +
+                '<div class="progress-meta"><span>Insígnies aconseguides</span><span class="mono c-main" style="font-weight:600">' + state.unlockedBadges.length + ' / ' + BADGES.length + ' (' + pct + '%)</span></div>' +
+                '<div class="progress-track" style="height:0.625rem"><div class="progress-fill grad-badges" style="width:' + pct + '%"></div></div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="badges-grid">' +
+              BADGES.map((b) => {
+                const un = state.unlockedBadges.includes(b.id);
+                return '<div class="badge-card ' + (un ? 'tone-' + b.tone : 'locked') + '">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">' +
+                    '<div class="icon-box icon-box-lg ' + (un ? 'tone-' + b.tone : '') + '">' + svgIcon(un ? ICONS.award : ICONS.lock, 'icon-lg') + '</div>' +
+                    (un ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600" class="c-emerald">' + svgIcon(ICONS.checkCircle, 'icon-sm') + 'Desbloquejada</span>' : '<span style="font-size:12px" class="c-muted">Bloquejada</span>') +
+                  '</div>' +
+                  '<div class="stack-gap-xs"><h2 style="font-size:1rem;font-weight:700" class="' + (un ? 'c-' + b.tone : 'c-body') + '">' + esc(b.title) + '</h2><p style="font-size:0.875rem;line-height:1.5" class="c-body">' + esc(b.description) + '</p></div>' +
+                  '<div style="padding-top:8px;border-top:1px solid var(--border-main);font-size:12px" class="c-muted">Requisit: ' + esc(b.requirement) + '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+
+            '<div class="card" style="display:flex;align-items:flex-start;gap:12px">' +
+              svgIcon(ICONS.shieldCheck, 'icon-md c-emerald') +
+              '<div style="font-size:0.875rem;line-height:1.55" class="c-body"><strong class="c-main" style="display:block;margin-bottom:2px">Privacitat total i funcionament 100% local</strong>Aquesta aplicació no requereix registre, no demana cap dada personal, no envia informació a servidors externs i no desa dades al navegador (<span class="mono">localStorage</span>). El teu progrés només viu mentre tens aquesta sessió oberta.</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      /* ============================
+         RENDERITZACIÓ PRINCIPAL
+         ============================ */
+      function render() {
+        renderChrome();
+        const main = document.getElementById('appMain');
+        if (state.activeTab === 'explorador') renderExplorer(main);
+        else if (state.activeTab === 'simulacions') renderSimulations(main);
+        else if (state.activeTab === 'avaluacio') renderAssessment(main);
+        else renderBadges(main);
+      }
+
+      document.getElementById('brandBtn').addEventListener('click', () => {
+        clearAllTimers();
+        state.encapPlaying = false;
+        state.tuPlaying = false;
+        state.portPlaying = false;
+        state.activeTab = 'explorador';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        state.isDark = !state.isDark;
+        document.documentElement.classList.toggle('dark', state.isDark);
+        renderChrome();
+      });
+
+      document.getElementById('badgesBtn').addEventListener('click', () => {
+        clearAllTimers();
+        state.encapPlaying = false;
+        state.tuPlaying = false;
+        state.portPlaying = false;
+        state.activeTab = 'insignies';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
